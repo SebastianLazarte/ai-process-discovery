@@ -1,7 +1,8 @@
 from collections.abc import Iterator
 from typing import Annotated
+from uuid import UUID, uuid4
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -34,6 +35,37 @@ def get_app_settings(request: Request) -> Settings:
 SessionDep = Annotated[Session, Depends(get_session)]
 ProviderDep = Annotated[LLMProvider, Depends(get_provider)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
+
+VISITOR_COOKIE = "apd_visitor"
+VISITOR_COOKIE_MAX_AGE = 7 * 24 * 60 * 60
+
+
+def get_visitor_id(request: Request, response: Response, settings: SettingsDep) -> UUID | None:
+    """The anonymous browser behind a request on the public demo (ADR 0019, RS-110).
+
+    Reads the `apd_visitor` cookie, or issues a new random id when it is missing or invalid.
+    The id scopes the process lists only and grants nothing. Outside the public demo there is
+    no visitor: no cookie is set and the lists hold every process.
+    """
+    if not settings.public_demo:
+        return None
+    try:
+        return UUID(request.cookies.get(VISITOR_COOKIE, ""))
+    except ValueError:
+        visitor_id = uuid4()
+    response.set_cookie(
+        VISITOR_COOKIE,
+        str(visitor_id),
+        max_age=VISITOR_COOKIE_MAX_AGE,
+        path="/api",
+        secure=True,
+        httponly=True,
+        samesite="lax",
+    )
+    return visitor_id
+
+
+VisitorDep = Annotated[UUID | None, Depends(get_visitor_id)]
 
 
 def get_process_service(session: SessionDep) -> ProcessService:

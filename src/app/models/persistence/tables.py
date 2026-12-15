@@ -22,6 +22,9 @@ class ProcessORM(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # The anonymous browser that created it on the public demo (ADR 0019, RS-110). It scopes
+    # the lists only and never leaves the database in a response body.
+    visitor_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True, index=True)
 
     steps: Mapped[list["ProcessStepORM"]] = relationship(
         back_populates="process",

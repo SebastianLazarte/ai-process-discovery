@@ -27,8 +27,9 @@ class ProcessService:
         self._session = session
         self._repo = ProcessRepository(session)
 
-    def create(self, data: ProcessCreate) -> ProcessRead:
-        process = ProcessORM(**data.model_dump(exclude={"steps"}), version=1)
+    def create(self, data: ProcessCreate, visitor_id: UUID | None = None) -> ProcessRead:
+        """Store a new process, recording the visitor that created it on the public demo."""
+        process = ProcessORM(**data.model_dump(exclude={"steps"}), version=1, visitor_id=visitor_id)
         process.steps = [
             _new_step(step, position) for position, step in enumerate(data.steps, start=1)
         ]
@@ -37,7 +38,8 @@ class ProcessService:
         self._session.commit()
         return ProcessRead.model_validate(process)
 
-    def list(self) -> list[ProcessSummary]:
+    def list(self, visitor_id: UUID | None = None) -> list[ProcessSummary]:
+        """Every process, or only the visitor's on the public demo (ADR 0019)."""
         return [
             ProcessSummary(
                 id=process.id,
@@ -48,7 +50,7 @@ class ProcessService:
                 version=process.version,
                 updated_at=process.updated_at,
             )
-            for process, count in self._repo.list()
+            for process, count in self._repo.list(visitor_id)
         ]
 
     def get(self, process_id: UUID) -> ProcessRead:
