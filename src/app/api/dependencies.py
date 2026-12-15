@@ -9,6 +9,7 @@ from app.core.config import Settings
 from app.llm.provider import LLMProvider
 from app.services.analysis_service import AnalysisService
 from app.services.demo_service import DemoService
+from app.services.portfolio_service import PortfolioService
 from app.services.process_service import ProcessService
 from app.services.template_service import TemplateService
 from app.services.usage_service import UsageService
@@ -101,3 +102,10 @@ def get_usage_service(session: SessionDep) -> UsageService:
 
 
 UsageServiceDep = Annotated[UsageService, Depends(get_usage_service)]
+
+
+def get_portfolio_service(session: SessionDep) -> PortfolioService:
+    return PortfolioService(session)
+
+
+PortfolioServiceDep = Annotated[PortfolioService, Depends(get_portfolio_service)]

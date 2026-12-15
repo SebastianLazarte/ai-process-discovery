@@ -821,6 +821,28 @@
           }
         }
       }
+    },
+    "/portfolio": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Portfolio",
+        "description": "What this browser's processes consume today, from the latest analysis of each.\n\nOn the public demo only the processes this browser created count (ADR 0019).",
+        "operationId": "get_portfolio_portfolio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioRead"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1661,6 +1683,26 @@
         "title": "Level",
         "description": "Ordinal level used for repetitiveness, rule clarity and criticality."
       },
+      "NotAnalysedOut": {
+        "properties": {
+          "process_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Process Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "process_id",
+          "name"
+        ],
+        "title": "NotAnalysedOut"
+      },
       "OverrideCreate": {
         "properties": {
           "step_id": {
@@ -1750,6 +1792,136 @@
           "created_at"
         ],
         "title": "OverrideOut"
+      },
+      "PortfolioRead": {
+        "properties": {
+          "monthly_hours": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Hours",
+            "description": "Sum of the hours of every analysed process."
+          },
+          "monthly_cost": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cost",
+            "description": "Sum of the known monthly costs. None when no cost is known."
+          },
+          "analysed_count": {
+            "type": "integer",
+            "title": "Analysed Count"
+          },
+          "known_cost_count": {
+            "type": "integer",
+            "title": "Known Cost Count"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioRowOut"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "One per analysed process, from the largest monthly cost, unknown last."
+          },
+          "not_analysed": {
+            "items": {
+              "$ref": "#/components/schemas/NotAnalysedOut"
+            },
+            "type": "array",
+            "title": "Not Analysed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "monthly_hours",
+          "monthly_cost",
+          "analysed_count",
+          "known_cost_count",
+          "rows",
+          "not_analysed"
+        ],
+        "title": "PortfolioRead"
+      },
+      "PortfolioRowOut": {
+        "properties": {
+          "process_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Process Id"
+          },
+          "analysis_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Analysis Id",
+            "description": "The latest analysis of the process."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "monthly_hours": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Hours"
+          },
+          "monthly_cost": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cost",
+            "description": "None when the hourly cost was not set."
+          },
+          "cost_share": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Share",
+            "description": "Share of the known monthly cost, from 0 to 1. The known shares add up to exactly 1. None when the cost is unknown or the known total is 0."
+          },
+          "cost_unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Unknown Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "process_id",
+          "analysis_id",
+          "name",
+          "monthly_hours",
+          "monthly_cost",
+          "cost_share",
+          "cost_unknown_reason"
+        ],
+        "title": "PortfolioRowOut"
       },
       "ProcessCreate": {
         "properties": {
