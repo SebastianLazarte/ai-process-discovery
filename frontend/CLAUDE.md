@@ -17,7 +17,7 @@ The client of the demo since 2.0.0, which replaced the vanilla `web/` client (bl
   - The client never computes a metric. It prints the figures the API returns, and only `src/lib/format` turns them into text.
   - Only `src/lib/api/` calls `fetch`. Lint fails anywhere else. Components import from `@/lib/api`: the typed `api` client and `unwrap()`, which turns every failure into an `ApiError`.
   - `dangerouslySetInnerHTML` is forbidden everywhere, including `src/lib/api/`. Lint fails on the attribute and on a props object that carries it.
-- The `style` prop is forbidden: the CSP of RS-72 blocks inline styles, and lint fails on it. Bars and scores use the native `<meter>` (`components/meter.tsx`).
+- The `style` prop is forbidden: the CSP of RS-72 blocks inline styles, and lint fails on it. Bars and scores use the native `<meter>` (`components/meter.tsx`). The cost bars of the band on Home (RS-113, PDR 004) are an SVG with a unit `viewBox` whose `rect` takes the share the API sent as its `width` attribute, so no length is computed and no style is set.
 - A package that ADR 0009 or ADR 0013 does not name needs an ADR. Versions are exact in `package.json`, and a new one is at least a week old (ADR 0010).
 - Colours, radii and fonts come from `src/styles/tokens.css` through semantic utilities (`bg-surface`, `text-muted`, `border-line`). The default Tailwind palette is switched off, and `src/styles/tokens.test.ts` fails on a colour literal, a palette class or a text pair below WCAG AA (ADR 0013, ADR 0014).
 - Tests query by accessible role and name (`getByRole`), never by class or test id.

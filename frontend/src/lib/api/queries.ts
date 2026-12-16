@@ -23,6 +23,7 @@ export type ProcessTemplate = Schemas["ProcessTemplate"];
 export const keys = {
   meta: ["meta"] as const,
   demos: ["demos"] as const,
+  portfolio: ["portfolio"] as const,
   templates: ["process-templates"] as const,
   processes: ["processes"] as const,
   process: (id: string) => ["processes", id] as const,
@@ -54,6 +55,12 @@ export function useProcessTemplates() {
 
 export function useProcesses() {
   return useQuery({ queryKey: keys.processes, queryFn: () => unwrap(api.GET("/processes")) });
+}
+
+// RS-113: what this browser's processes consume, from their latest analyses (PDR 004). It
+// refetches each time Home mounts, so an analysis run elsewhere shows on return.
+export function usePortfolio() {
+  return useQuery({ queryKey: keys.portfolio, queryFn: () => unwrap(api.GET("/portfolio")) });
 }
 
 export function useProcess(id: string) {

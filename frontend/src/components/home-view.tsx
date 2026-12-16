@@ -15,10 +15,11 @@ import { DataTable, SkeletonRows } from "./data-table";
 import type { Column } from "./data-table";
 import { DescribeIcon, PlayIcon, ProcessesIcon, TemplatesIcon } from "./icons";
 import { Eyebrow, Panel } from "./panel";
+import { PortfolioBand } from "./portfolio-band";
 import { DemoCardsSkeleton, EmptyState } from "./states";
 
-// Home (RS-73, RS-106 on Graphite, ADR 0018): the promise, then three ways to start, the
-// demos and the processes of this browser. The sidebar holds the one filled primary
+// Home (RS-73, RS-106 on Graphite, ADR 0018): the promise, what is at stake when this browser
+// has processes (RS-113), then three ways to start, the demos and the processes of this browser. The sidebar holds the one filled primary
 // action, New process; the way that leads there, your sector, is the card set apart here.
 export function HomeView() {
   return (
@@ -35,6 +36,7 @@ export function HomeView() {
           human control but never remove one.
         </p>
       </header>
+      <PortfolioBand />
       <WaysToStart />
       <Demos />
       <div className="mt-6">

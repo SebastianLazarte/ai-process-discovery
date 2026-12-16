@@ -136,4 +136,22 @@ test("RS-78: load a demo, analyse, override and download the blueprint", async (
     await expectAccessible(page, "history");
     await expectNoSidewaysScroll(page, "history");
   });
+
+  // The loaded demo now counts: Home opens on what is at stake (PDR 004). The stack runs
+  // with public_demo=false, so the band holds every process of the instance.
+  await test.step("RS-113.6: the band on Home reads in full, with no horizontal scroll", async () => {
+    await page.goto(HOME);
+    const band = page.getByRole("region", { name: "What is at stake" });
+    await expect(band.getByRole("list", { name: "Totals" })).toBeVisible();
+    await expect(band.getByRole("link", { name: DEMO }).first()).toBeVisible();
+    await expectAccessible(page, "home with the band");
+    await expectNoSidewaysScroll(page, "home with the band");
+
+    await band.getByRole("button", { name: "Show as a table" }).click();
+    await expect(
+      band.getByRole("table", { name: "Monthly cost by process, as a table" }),
+    ).toBeVisible();
+    await expectAccessible(page, "home with the band as a table");
+    await expectNoSidewaysScroll(page, "home with the band as a table");
+  });
 });
