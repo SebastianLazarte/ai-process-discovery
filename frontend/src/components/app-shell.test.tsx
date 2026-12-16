@@ -38,7 +38,7 @@ describe("the public demo banner", () => {
     );
 
     const banner = await screen.findByRole("note");
-    expect(banner.textContent).toContain("visible to other visitors and deleted daily");
+    expect(banner.textContent).toContain("visible to anyone with its link and deleted daily");
     expect(screen.getByRole("heading", { name: "Any page" })).toBeDefined();
   });
 
@@ -58,7 +58,7 @@ describe("RS-109.1: the slim demo banner", () => {
 
     const banner = await screen.findByRole("note");
     expect(banner.textContent).toBe(
-      "Public demo v1.3.1. Anything you enter is visible to other visitors and deleted daily. Do not enter real or personal data.",
+      "Public demo v1.3.1. Anything you enter is visible to anyone with its link and deleted daily. Do not enter real or personal data.",
     );
     expect(banner.querySelector("br, p, div")).toBeNull();
     const dot = banner.firstElementChild;

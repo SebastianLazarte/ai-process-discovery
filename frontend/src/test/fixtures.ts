@@ -268,3 +268,72 @@ export function sectorTemplates(overrides: Partial<SectorTemplates> = {}): Secto
     ...overrides,
   };
 }
+
+export type Portfolio = Schemas["PortfolioRead"];
+export type PortfolioRow = Schemas["PortfolioRowOut"];
+
+/** The example of the wireframes (PDR 004): two known costs, one unknown, one not analysed. */
+export function portfolio(overrides: Partial<Portfolio> = {}): Portfolio {
+  return {
+    monthly_hours: "238.50",
+    monthly_cost: "9060.00",
+    analysed_count: 3,
+    known_cost_count: 2,
+    rows: [
+      portfolioRow({
+        process_id: "a1111111-1111-4111-8111-111111111111",
+        analysis_id: "a6666666-6666-4666-8666-666666666666",
+        name: "Warranty claims from installers",
+        monthly_hours: "112.00",
+        monthly_cost: "5600.00",
+        cost_share: "0.6181",
+      }),
+      portfolioRow({
+        process_id: "b1111111-1111-4111-8111-111111111111",
+        analysis_id: "b6666666-6666-4666-8666-666666666666",
+        name: "Order intake from distributors",
+        monthly_hours: "86.50",
+        monthly_cost: "3460.00",
+        cost_share: "0.3819",
+      }),
+      portfolioRow({
+        process_id: "c1111111-1111-4111-8111-111111111111",
+        analysis_id: "c6666666-6666-4666-8666-666666666666",
+        name: "Zoning design and quote",
+        monthly_hours: "40.00",
+        monthly_cost: null,
+        cost_share: null,
+        cost_unknown_reason: "Hourly cost not set",
+      }),
+    ],
+    not_analysed: [
+      { process_id: "d1111111-1111-4111-8111-111111111111", name: "Supplier onboarding" },
+    ],
+    ...overrides,
+  };
+}
+
+export function portfolioRow(overrides: Partial<PortfolioRow> = {}): PortfolioRow {
+  return {
+    process_id: PROCESS_ID,
+    analysis_id: ANALYSIS_ID,
+    name: "Warranty claims from installers",
+    monthly_hours: "112.00",
+    monthly_cost: "5600.00",
+    cost_share: "1.0000",
+    cost_unknown_reason: null,
+    ...overrides,
+  };
+}
+
+/** What a browser with no process gets. */
+export function emptyPortfolio(): Portfolio {
+  return portfolio({
+    monthly_hours: "0.00",
+    monthly_cost: null,
+    analysed_count: 0,
+    known_cost_count: 0,
+    rows: [],
+    not_analysed: [],
+  });
+}

@@ -139,7 +139,8 @@ How this repo tests, and what each test file proves. Read it before writing code
 - Component tests per screen and `RS` item: figures printed as the API returns them, unknown shown with its reason, the AI badge never on a number, sensitive data confirmed before a run, one run per double click, keyboard and focus.
 - `lib/api/`: errors mapped to fields, optimistic updates rolled back on refusal.
 - `proxy.test.ts`: nonce CSP, no inline scripts (RS-72). `lint-rules.test.ts`: `fetch` outside `src/lib/api/` and `dangerouslySetInnerHTML` fail lint (RS-70). `tokens.test.ts`: no colour literal, WCAG AA contrast in every theme.
-- `e2e/`: load a demo, analyse, override, download the blueprint, start from a template, retired routes answer 301; axe on every page at 1280 px and 375 px.
+- `portfolio-band.test.tsx`: the band on Home shows only with processes and before the ways to start, prints totals and counts as the API sends them, an unknown cost reads Unknown with its reason and no bar, bars take the API share, the same rows as a table on demand (RS-113).
+- `e2e/`: load a demo, analyse, override, download the blueprint, start from a template, the band on Home, retired routes answer 301; axe on every page at 1280 px and 375 px.
 
 ## Verify
 

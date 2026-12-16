@@ -5,7 +5,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi, summary } from "@/test/fake-api";
-import { ANALYSIS_ID, analysisSummary } from "@/test/fixtures";
+import { ANALYSIS_ID, analysisSummary, emptyPortfolio } from "@/test/fixtures";
 import { push, renderWithProviders } from "@/test/render";
 
 import { AppShell } from "./app-shell";
@@ -39,6 +39,7 @@ describe("RS-73.1: loading a demo", () => {
     const calls = fakeApi({
       "GET /meta": { body: META },
       "GET /demo-processes": { body: [DEMO] },
+      "GET /portfolio": { body: emptyPortfolio() },
       "GET /processes": () => ({ body: stored }),
       "POST /demo-processes/warranty-claims": () => {
         stored = [loaded];
@@ -64,6 +65,7 @@ describe("RS-92.5: loading a demo with its first analysis", () => {
     fakeApi({
       "GET /meta": { body: META },
       "GET /demo-processes": { body: [DEMO] },
+      "GET /portfolio": { body: emptyPortfolio() },
       "GET /processes": { body: [] },
       "POST /demo-processes/warranty-claims": { status: 201, body: { ...loaded, steps: [] } },
       [`GET /processes/${loaded.id}/analyses`]: { body: [analysisSummary()] },
@@ -85,6 +87,7 @@ describe("a process name with markup", () => {
       "GET /meta": { body: META },
       "GET /demo-processes": { body: [] },
       "GET /processes": { body: [summary({ name })] },
+      "GET /portfolio": { body: emptyPortfolio() },
     });
     const { container } = renderWithProviders(<HomeView />);
 
@@ -99,6 +102,7 @@ describe("RS-106: three ways to start", () => {
       "GET /meta": { body: { ...META, process_drafts_enabled: drafts } },
       "GET /demo-processes": { body: demos },
       "GET /processes": { body: [] },
+      "GET /portfolio": { body: emptyPortfolio() },
     });
     return renderWithProviders(
       <AppShell>
@@ -159,6 +163,7 @@ describe("RS-109: empty states and skeletons on Home", () => {
     fakeApi({
       "GET /meta": { body: META },
       "GET /demo-processes": { body: [DEMO] },
+      "GET /portfolio": { body: emptyPortfolio() },
       "GET /processes": { body: [] },
     });
     renderWithProviders(
@@ -191,6 +196,7 @@ describe("RS-109: empty states and skeletons on Home", () => {
       "GET /meta": { body: META },
       "GET /demo-processes": { body: [DEMO], delay: 50 },
       "GET /processes": { body: [] },
+      "GET /portfolio": { body: emptyPortfolio() },
     });
     renderWithProviders(<HomeView />);
 

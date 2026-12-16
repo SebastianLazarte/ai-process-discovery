@@ -93,3 +93,14 @@ export function detail(value: string | number | null | undefined): string {
 export function shortId(id: string | null | undefined): string {
   return (id ?? "").slice(0, 8);
 }
+
+/** "3 analysed processes": the count the API sent, in words. */
+export function analysedProcesses(value: number): string {
+  return value === 1 ? "1 analysed process" : `${count(value)} analysed processes`;
+}
+
+/** "2 of 3 processes with a known cost": both counts as the API sent them (PDR 004). */
+export function knownCosts(known: number, analysed: number): string {
+  const noun = analysed === 1 ? "process" : "processes";
+  return `${count(known)} of ${count(analysed)} ${noun} with a known cost`;
+}
