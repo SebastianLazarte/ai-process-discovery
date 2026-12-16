@@ -78,8 +78,9 @@ How this repo tests, and what each test file proves. Read it before writing code
 | `test_business_case.py` | Hours saved, savings, payback, ROI; unknown cost leaves money unknown; no payback without positive net savings; free implementation pays back at once without ROI | The figures a manager acts on |
 | `test_entities.py` | Invalid steps and processes are rejected naming the field; positions unique and ordered; numbers become `Decimal` | Bad input never reaches a calculation |
 | `test_capture_policy.py` | Each plain-word answer for frequency and exceptions maps to one rate and one band; "don't know" stays unknown (RS-115) | Plain words must not invent precision |
+| `test_portfolio.py` | Totals equal the sums of the rows; an unknown cost stays out of the cost total, its count and the shares; rows from the largest cost, unknown last; shares add up to 1, exactly once presented; a process with no analysis is listed apart and counts in no total (RS-111) | The overview on Home must not read a partial total as complete |
 | `test_retrieval.py` | A process scores as its best chunk; best first, ties in slug and position order; threshold, process and step limits on each side; vectors of another length rejected naming the field; standard library only (RS-116) | Decides which catalog processes ground a draft |
-| `test_properties.py` | Hypothesis: the LLM never lowers a control; source is the LLM only when it changed something; hours saved never exceed current hours; savings, payback and ROI agree; presentation rounds half up within half a cent | Proves the hard rules for generated inputs, beyond the sampled examples |
+| `test_properties.py` | Hypothesis: the LLM never lowers a control; source is the LLM only when it changed something; hours saved never exceed current hours; savings, payback and ROI agree; presentation rounds half up within half a cent; portfolio totals equal their rows and presented shares add up to exactly 1 | Proves the hard rules for generated inputs, beyond the sampled examples |
 
 ### `unit/llm/` and `provider/`: the LLM boundary
 

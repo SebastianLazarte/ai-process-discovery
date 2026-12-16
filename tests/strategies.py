@@ -4,6 +4,7 @@ from hypothesis import strategies as st
 
 from app.domain.entities import Process, ProcessStep
 from app.domain.enums import AutomationMethod, InputType, IntegrationReadiness, Level
+from app.domain.portfolio import Baseline, PortfolioProcess
 from app.domain.reconciliation import AISuggestion
 from app.domain.retrieval import CatalogChunk
 
@@ -59,4 +60,19 @@ catalog_chunks = st.builds(
     process_slug=st.sampled_from(["a", "b", "c", "d", "e"]),
     step_position=st.none() | st.integers(min_value=1, max_value=6),
     vector=st.tuples(_components, _components, _components),
+)
+
+
+# RS-111: a process as the portfolio sees it, analysed with a known or unknown cost, or not.
+portfolio_processes = st.builds(
+    PortfolioProcess,
+    process_id=st.uuids(),
+    name=st.text(min_size=1, max_size=20),
+    baseline=st.none()
+    | st.builds(
+        Baseline,
+        analysis_id=st.uuids(),
+        monthly_hours=money,
+        monthly_cost=st.none() | money,
+    ),
 )

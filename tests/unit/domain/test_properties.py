@@ -13,11 +13,12 @@ from hypothesis import strategies as st
 
 from app.domain.assessment import assess_process
 from app.domain.business_case import BusinessCaseAssumptions, calculate_business_case
-from app.domain.decimals import ZERO, present_hours, present_money, present_ratio
+from app.domain.decimals import ZERO, present_hours, present_money, present_ratio, present_shares
 from app.domain.entities import Process, ProcessStep
 from app.domain.enums import AutomationMethod, HumanControl, Level
 from app.domain.errors import DomainValidationError
 from app.domain.metrics import MINUTES_PER_HOUR, calculate_step_monthly_minutes
+from app.domain.portfolio import PortfolioProcess, summarise_portfolio
 from app.domain.reconciliation import AISuggestion, RecommendationSource, reconcile
 from app.domain.retrieval import CatalogChunk, rank_processes
 from tests.factories import make_process, make_step
@@ -25,6 +26,7 @@ from tests.strategies import (
     ai_suggestions,
     catalog_chunks,
     money,
+    portfolio_processes,
     processes,
     retrieval_queries,
     steps,
@@ -274,3 +276,51 @@ def test_ranking_does_not_depend_on_the_order_of_the_chunks(
     assert rank_processes(query, shuffled, threshold=threshold) == rank_processes(
         query, chunks, threshold=threshold
     )
+
+
+# RS-111: the portfolio adds up only what is known, and its shares make one whole.
+
+
+@pytest.mark.req("RS-111", criterion=1)
+@given(processes=st.lists(portfolio_processes, max_size=8))
+def test_portfolio_totals_equal_the_sums_of_their_rows(processes: list[PortfolioProcess]) -> None:
+    summary = summarise_portfolio(processes)
+    known = [row.monthly_cost for row in summary.rows if row.monthly_cost is not None]
+    assert summary.monthly_hours == sum((row.monthly_hours for row in summary.rows), start=ZERO)
+    assert summary.monthly_cost == (sum(known, start=ZERO) if known else None)
+    assert summary.known_cost_count == len(known)
+    assert summary.analysed_count + len(summary.not_analysed) == len(processes)
+
+
+@pytest.mark.req("RS-111", criterion=2)
+@given(processes=st.lists(portfolio_processes, max_size=8))
+def test_an_unknown_cost_never_has_a_share(processes: list[PortfolioProcess]) -> None:
+    rows = summarise_portfolio(processes).rows
+    assert all(row.cost_share is None for row in rows if row.monthly_cost is None)
+
+
+@pytest.mark.req("RS-111", criterion=3)
+@given(processes=st.lists(portfolio_processes, max_size=8))
+def test_portfolio_rows_go_from_the_largest_known_cost_with_unknown_ones_last(
+    processes: list[PortfolioProcess],
+) -> None:
+    rows = summarise_portfolio(processes).rows
+    known = [row.monthly_cost for row in rows if row.monthly_cost is not None]
+    assert known == sorted(known, reverse=True)
+    assert [row.monthly_cost is None for row in rows] == sorted(
+        row.monthly_cost is None for row in rows
+    )
+
+
+@pytest.mark.req("RS-111", criterion=3)
+@given(processes=st.lists(portfolio_processes, max_size=8))
+def test_presented_shares_of_a_positive_known_total_add_up_to_exactly_one(
+    processes: list[PortfolioProcess],
+) -> None:
+    summary = summarise_portfolio(processes)
+    shares = [row.cost_share for row in summary.rows if row.cost_share is not None]
+    if summary.monthly_cost:
+        assert sum(present_shares(shares), start=ZERO) == 1
+        assert all(share >= 0 for share in present_shares(shares))
+    else:
+        assert shares == []
