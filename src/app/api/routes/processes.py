@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from app.api.dependencies import ProcessServiceDep, UsageServiceDep
+from app.api.dependencies import ProcessServiceDep, UsageServiceDep, VisitorDep
 from app.models.schemas.process import (
     ProcessCreate,
     ProcessRead,
@@ -19,16 +19,17 @@ router = APIRouter(tags=["processes"])
 
 @router.post("/processes", status_code=status.HTTP_201_CREATED)
 def create_process(
-    data: ProcessCreate, service: ProcessServiceDep, usage: UsageServiceDep
+    data: ProcessCreate, service: ProcessServiceDep, usage: UsageServiceDep, visitor: VisitorDep
 ) -> ProcessRead:
-    process = service.create(data)
+    process = service.create(data, visitor)
     usage.record(UsageEvent.PROCESS_CREATED)
     return process
 
 
 @router.get("/processes")
-def list_processes(service: ProcessServiceDep) -> list[ProcessSummary]:
-    return service.list()
+def list_processes(service: ProcessServiceDep, visitor: VisitorDep) -> list[ProcessSummary]:
+    """Every process, or on the public demo only those this browser created (ADR 0019)."""
+    return service.list(visitor)
 
 
 @router.get("/processes/{process_id}")

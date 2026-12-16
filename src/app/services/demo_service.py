@@ -7,6 +7,7 @@ by step name because step ids exist only once the process is stored.
 import json
 from importlib import resources
 from typing import Any
+from uuid import UUID
 
 from app.core.errors import NotFoundError
 from app.models.schemas.analysis import AnalysisCreate, BusinessCaseInput
@@ -43,13 +44,13 @@ class DemoService:
             for slug, data in demo_files().items()
         ]
 
-    def load(self, slug: str) -> ProcessRead:
+    def load(self, slug: str, visitor_id: UUID | None = None) -> ProcessRead:
         """Store the demo process and, when it has assumptions, a first analysis without the LLM."""
         demo = demo_files().get(slug)
         if demo is None:
             raise NotFoundError(f"demo process {slug!r} not found")
         preset = demo.pop("assumptions", None)
-        process = self._processes.create(ProcessCreate.model_validate(demo))
+        process = self._processes.create(ProcessCreate.model_validate(demo), visitor_id)
         if preset is not None:
             ids = {step.name: step.id for step in process.steps}
             reductions = preset.get("expected_time_reduction_by_step", {})

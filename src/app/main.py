@@ -3,11 +3,12 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from app import __version__
+from app.api.dependencies import get_visitor_id
 from app.api.routes import analyses, processes, system, templates
 from app.core.config import Settings, get_settings
 from app.core.db import build_engine, init_db, session_factory
@@ -71,7 +72,8 @@ def create_app(settings: Settings | None = None, provider: LLMProvider | None = 
             status_code=422,
         )
 
-    api = APIRouter()
+    # Every API answer on the public demo carries the visitor cookie (ADR 0019, RS-110).
+    api = APIRouter(dependencies=[Depends(get_visitor_id)])
     for router in (system.router, processes.router, analyses.router, templates.router):
         api.include_router(router)
     app.include_router(api, prefix=API_PREFIX, include_in_schema=False)

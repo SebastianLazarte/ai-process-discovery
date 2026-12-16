@@ -27,15 +27,17 @@ class ProcessRepository:
     def get_step(self, step_id: UUID) -> ProcessStepORM | None:
         return self._session.get(ProcessStepORM, step_id)
 
-    def list(self) -> list[tuple[ProcessORM, int]]:
+    def list(self, visitor_id: UUID | None = None) -> list[tuple[ProcessORM, int]]:
+        """Every process with its step count, newest change first; only one visitor's if given."""
         step_count = (
             select(func.count(ProcessStepORM.id))
             .where(ProcessStepORM.process_id == ProcessORM.id)
             .scalar_subquery()
         )
-        rows = self._session.execute(
-            select(ProcessORM, step_count).order_by(ProcessORM.updated_at.desc())
-        ).all()
+        query = select(ProcessORM, step_count).order_by(ProcessORM.updated_at.desc())
+        if visitor_id is not None:
+            query = query.where(ProcessORM.visitor_id == visitor_id)
+        rows = self._session.execute(query).all()
         return [(row[0], int(row[1])) for row in rows]
 
     def delete(self, process: ProcessORM) -> None:

@@ -85,7 +85,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Processes */
+        /**
+         * List Processes
+         * @description Every process, or on the public demo only those this browser created (ADR 0019).
+         */
         get: operations["list_processes_processes_get"];
         put?: never;
         /** Create Process */
