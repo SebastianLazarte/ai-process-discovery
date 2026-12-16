@@ -109,6 +109,7 @@ How this repo tests, and what each test file proves. Read it before writing code
 | `api/test_process_templates.py` | Catalog grouped by sector, steps with traits and no numbers, each template creates a process in one request (RS-95, RS-96) | Templates never guess a figure |
 | `api/test_step_frequency.py` | Plain-word choices set the rate and are kept; a choice and a rate together return 422 (RS-115) | One source of truth per figure |
 | `api/test_visitor.py` | On the public demo a browser without a valid cookie gets a new `apd_visitor` id with its attributes; created processes and loaded demos carry it; each visitor lists only their own processes; access by id is unchanged; no body holds the id; outside the demo no cookie and every process listed (RS-110) | The demo lists never mix strangers' data, and shared links keep working |
+| `api/test_portfolio.py` | `GET /portfolio` sums the latest analysis of each process, lists the processes not analysed apart, holds only the visitor's processes on the demo, and its contract has no field from the LLM (RS-112) | The band on Home prints these figures as they come |
 | `api/test_meta.py` | Version, public demo flag and drafts flag for the client (RS-62, RS-106) | The banner and options follow the deployment |
 | `test_analysis_snapshot.py` | Full output of each demo, frozen (RS-82) | Safety net for refactors |
 | `test_migrations.py` | `upgrade head` then `check` finds nothing; downgrade removes every table; a `create_all` database is stamped (RS-59) | Schema and models never drift |

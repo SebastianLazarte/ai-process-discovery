@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID
 
@@ -28,6 +29,26 @@ class AnalysisRepository:
                 .where(AnalysisORM.process_id == process_id)
                 .options(selectinload(AnalysisORM.overrides))
                 .order_by(AnalysisORM.created_at.desc())
+            )
+        )
+
+    def latest_for_processes(self, process_ids: Sequence[UUID]) -> list[AnalysisORM]:
+        """The newest analysis of each of ``process_ids`` that has one."""
+        if not process_ids:
+            return []
+        newest = (
+            select(AnalysisORM.process_id, func.max(AnalysisORM.created_at).label("created_at"))
+            .where(AnalysisORM.process_id.in_(process_ids))
+            .group_by(AnalysisORM.process_id)
+            .subquery()
+        )
+        return list(
+            self._session.scalars(
+                select(AnalysisORM).join(
+                    newest,
+                    (AnalysisORM.process_id == newest.c.process_id)
+                    & (AnalysisORM.created_at == newest.c.created_at),
+                )
             )
         )
 

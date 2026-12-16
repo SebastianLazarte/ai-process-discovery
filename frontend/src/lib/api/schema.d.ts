@@ -276,6 +276,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Portfolio
+         * @description What this browser's processes consume today, from the latest analysis of each.
+         *
+         *     On the public demo only the processes this browser created count (ADR 0019).
+         */
+        get: operations["get_portfolio_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -567,6 +589,16 @@ export interface components {
          * @enum {string}
          */
         Level: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+        /** NotAnalysedOut */
+        NotAnalysedOut: {
+            /**
+             * Process Id
+             * Format: uuid
+             */
+            process_id: string;
+            /** Name */
+            name: string;
+        };
         /** OverrideCreate */
         OverrideCreate: {
             /**
@@ -602,6 +634,60 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PortfolioRead */
+        PortfolioRead: {
+            /**
+             * Monthly Hours
+             * @description Sum of the hours of every analysed process.
+             */
+            monthly_hours: string;
+            /**
+             * Monthly Cost
+             * @description Sum of the known monthly costs. None when no cost is known.
+             */
+            monthly_cost: string | null;
+            /** Analysed Count */
+            analysed_count: number;
+            /** Known Cost Count */
+            known_cost_count: number;
+            /**
+             * Rows
+             * @description One per analysed process, from the largest monthly cost, unknown last.
+             */
+            rows: components["schemas"]["PortfolioRowOut"][];
+            /** Not Analysed */
+            not_analysed: components["schemas"]["NotAnalysedOut"][];
+        };
+        /** PortfolioRowOut */
+        PortfolioRowOut: {
+            /**
+             * Process Id
+             * Format: uuid
+             */
+            process_id: string;
+            /**
+             * Analysis Id
+             * Format: uuid
+             * @description The latest analysis of the process.
+             */
+            analysis_id: string;
+            /** Name */
+            name: string;
+            /** Monthly Hours */
+            monthly_hours: string;
+            /**
+             * Monthly Cost
+             * @description None when the hourly cost was not set.
+             */
+            monthly_cost: string | null;
+            /**
+             * Cost Share
+             * @description Share of the known monthly cost, from 0 to 1. The known shares add up to exactly 1. None when the cost is unknown or the known total is 0.
+             */
+            cost_share: string | null;
+            /** Cost Unknown Reason */
+            cost_unknown_reason: string | null;
         };
         /** ProcessCreate */
         ProcessCreate: {
@@ -1748,6 +1834,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectorTemplates"][];
+                };
+            };
+        };
+    };
+    get_portfolio_portfolio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioRead"];
                 };
             };
         };
