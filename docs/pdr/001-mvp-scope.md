@@ -1,6 +1,6 @@
 # PDR 001: MVP scope
 
-**Status:** accepted · 2026-10-07 · target user amended by PDR 002
+**Status:** accepted · 2026-10-07 · target user amended by PDR 002; authentication amended by PDR 006
 
 ## Problem
 
@@ -36,7 +36,7 @@ Describe a process step by step → quantify the current state → deterministic
 
 - No RAG. Amended by PDR 005: retrieval over the sector catalog grounds the drafts of RU-14, and nothing else
 - No autonomous agents
-- No authentication or enterprise identity
+- No authentication or enterprise identity. Amended by PDR 006: accounts with an email and a password, approved by the maintainer, gate the LLM on the public demo; still no enterprise identity
 - No multi-tenancy
 - No billing
 - No automatic n8n workflow generation

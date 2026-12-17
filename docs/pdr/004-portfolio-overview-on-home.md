@@ -1,6 +1,6 @@
 # PDR 004: Portfolio overview on Home
 
-**Status:** accepted · 2026-11-03
+**Status:** accepted · 2026-11-03 · accounts amended by PDR 006
 
 ## Problem
 
@@ -28,7 +28,7 @@ Block B18, "Portfolio overview", after B17 (Graphite) and before B15 (the analys
 - Savings, payback or ROI added up across processes. The question here is the baseline; the business case stays per analysis (PDR 003).
 - Trends over time or comparisons between analyses.
 - The processes of other visitors, or an aggregate of the whole instance.
-- Privacy per process: a process stays readable by anyone with its id. Accounts and sign-in stay out of scope (PDR 001).
+- Privacy per process: a process stays readable by anyone with its id. Accounts and sign-in stay out of scope (PDR 001). Amended by PDR 006: accounts exist only to reach the LLM, and the overview still follows the visitor cookie.
 
 ## Consequences
 

@@ -1,6 +1,6 @@
 # PDR 002: Product Goal, roles and Scrum backlog
 
-**Status:** accepted · 2026-10-14 · amends PDR 001 (target user)
+**Status:** accepted · 2026-10-14 · amends PDR 001 (target user); what a demo visitor tries without signing up amended by PDR 006
 
 ## Problem
 
