@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "description": "Synthetic English visitor descriptions, authored independently of retrieval scores. Each pair has a direct request and a paraphrase. Null means outside the current catalog. Calibration and regression data, not a held-out quality estimate.",
   "processes": {
     "employee-onboarding": [
@@ -85,6 +85,18 @@
     "retail-customer-support-requests": [
       "Shoppers contact our online store about their orders. We find the order, answer delivery questions and handle changes or complaints.",
       "Customers use web shop chat to ask where a purchase is or change it. Our retail team looks up the order and replies."
+    ],
+    "alert-triage": [
+      "Our security analysts look at every alert from the monitoring tools, add context about the host and account, and decide whether it is a real attack before escalating or closing it.",
+      "The SOC is flooded with warnings from our detection tools. Someone has to work out which ones matter and hand the serious ones to the incident team."
+    ],
+    "reported-phishing-response": [
+      "When an employee reports a suspicious email, the security team checks its links and attachments, decides whether it is phishing and removes it from every mailbox.",
+      "Staff forward us strange messages that look like scams. We investigate them, block the sender when they are malicious and let the person know what we found."
+    ],
+    "vulnerability-management": [
+      "Our scanners find vulnerabilities on servers and applications. The security team ranks them by risk, opens a ticket with the system owner and scans again to confirm the fix.",
+      "We keep finding security holes in our systems and need to make sure the right team patches them in time, or formally accepts the risk when they cannot."
     ]
   },
   "unmatched": [

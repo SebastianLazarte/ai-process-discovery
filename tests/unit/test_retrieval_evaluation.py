@@ -122,7 +122,7 @@ def test_cli_emits_reproducible_json_without_the_descriptions(
     output = json.loads(capsys.readouterr().out)
     assert output["model"] == FakeEmbedder().model
     assert output["catalog_hash"]
-    assert output["gold_version"] == 1
+    assert output["gold_version"] == 2
     assert output["gold_sha256"]
     assert output["metrics"]["no_match_accuracy"] == 1.0
     assert "description" not in json.dumps(output)

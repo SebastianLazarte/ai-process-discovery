@@ -1,8 +1,8 @@
 # Retrieval evaluation (RS-119)
 
-The offline check uses 42 synthetic English visitor descriptions and 10 descriptions
-outside the catalog. Each of the 21 current processes has a direct request and a freer
-paraphrase in `tests/fixtures/retrieval_gold.json`. These are authored examples, not real
+The offline check uses 48 synthetic English visitor descriptions and 10 descriptions
+outside the catalog. Each of the 24 current processes, in eight sectors since RS-124, has
+a direct request and a freer paraphrase in `tests/fixtures/retrieval_gold.json`. These are authored examples, not real
 visitor records or a human-reviewed benchmark. They were written before measuring scores
 and left unchanged during calibration. A test compares their labels with the live catalog:
 adding a process requires adding at least two examples, and removing one requires updating
@@ -66,6 +66,39 @@ are freer paraphrases. Fourteen return nothing, while the supplier-bills paraphr
 purchase orders instead of invoice processing. The report preserves these failures. Even
 without a threshold, seven positives miss the top three. This fake does not meet PDR 005's
 0.90 recall target for the production embedding model.
+
+## Catalog growth on 2026-12-17 (RS-124)
+
+RS-124 added a security operations sector with three processes: alert triage, reported
+phishing response and vulnerability management. Gold version 2 adds a direct request and
+a freer paraphrase for each, written the same way and before measuring them. The ten
+negatives, the model, the threshold and the floors are unchanged.
+
+| At 0.35 | Positives | Recall@3 | MRR | No-match accuracy |
+|---|---:|---:|---:|---:|
+| Gold v1 on the 21-process catalog | 42 | 0.6429 | 0.6310 | 1.00 |
+| Gold v1 on the 24-process catalog | 42 | 0.6429 | 0.6310 | 1.00 |
+| **Gold v2 on the 24-process catalog** | **48** | **0.6250** | **0.6146** | **1.00** |
+
+The new processes left the metrics of the 42 earlier descriptions unchanged. The three direct
+requests are first for their process; the three paraphrases return nothing at 0.35. Now
+30 of 48 positives are recovered (29 at rank one, one at rank two) and all 18 misses are
+paraphrases. Without a threshold, recall is 0.8125, MRR 0.7569, and nine positives miss
+the top three. The sweep on gold v2 still picks 0.35: no-match accuracy is 0.90 at 0.34
+and 1.00 at 0.35, and the highest negative score is still 0.3462. Both metrics stay above
+their 0.60 floors, with a margin of 0.025 on recall and 0.015 on MRR.
+
+| v2 threshold, gold v2 | Recall@3 | MRR | No-match accuracy |
+|---|---:|---:|---:|
+| 0.00 | 0.8125 | 0.7569 | 0.00 |
+| 0.30 | 0.7083 | 0.6979 | 0.80 |
+| 0.32 | 0.6875 | 0.6771 | 0.90 |
+| 0.34 | 0.6458 | 0.6354 | 0.90 |
+| **0.35** | **0.6250** | **0.6146** | **1.00** |
+| 0.36 | 0.6042 | 0.5938 | 1.00 |
+| 0.40 | 0.5208 | 0.5208 | 1.00 |
+
+## Limits
 
 The same small set was used to calibrate the threshold and measure it. These scores do
 not estimate performance on unseen visitors, other languages or every out-of-catalog
