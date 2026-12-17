@@ -30,12 +30,18 @@ class LLMConfigurationError(LLMProviderError):
 class LLMProvider(Protocol):
     """What the analysis and draft services need from any model provider."""
 
-    @property
-    def name(self) -> str: ...
+    # Docstrings as bodies: CodeQL reads a bare `...` as a statement with no effect.
 
     @property
-    def model(self) -> str: ...
+    def name(self) -> str:
+        """Short provider id, logged with each call."""
 
-    def analyze_process(self, request: LLMAnalysisRequest) -> LLMAnalysisOutput: ...
+    @property
+    def model(self) -> str:
+        """Model of the analysis, stored with each analysis."""
 
-    def draft_process(self, request: LLMDraftRequest) -> LLMDraftOutput: ...
+    def analyze_process(self, request: LLMAnalysisRequest) -> LLMAnalysisOutput:
+        """Interpret the steps of an analysed process, never producing a number."""
+
+    def draft_process(self, request: LLMDraftRequest) -> LLMDraftOutput:
+        """Draft the steps of a described process with qualitative traits only (RS-98)."""
