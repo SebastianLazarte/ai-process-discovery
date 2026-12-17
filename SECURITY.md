@@ -6,7 +6,8 @@ What the project does by design:
 
 - API keys only through environment variables; secret scanning with push protection is enabled.
 - Steps flagged as handling sensitive data are not sent to the LLM provider without explicit confirmation.
-- Prompts and step descriptions are never written to logs.
+- Prompts, step descriptions and the descriptions sent for an AI draft are never written to logs.
+- Email addresses in a description sent for an AI draft are masked before it reaches the LLM provider; nothing else is masked (ADR 0017).
 - Monetary inputs are never sent to the LLM provider.
 - The application has no authentication. Self-hosted copies belong on a private network, or on a public one only with demo data.
 

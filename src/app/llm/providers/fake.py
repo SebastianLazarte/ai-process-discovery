@@ -150,6 +150,7 @@ def _default_draft(request: LLMDraftRequest) -> LLMDraftOutput:
         for sentence in sentences
     ]
     return LLMDraftOutput(
+        verdict="BUSINESS_PROCESS",
         process_name=sentences[0],
         process_description=request.description[:2000],
         steps=steps,

@@ -30,6 +30,13 @@ class DraftUnavailableError(AppError):
     code = "draft_unavailable"
 
 
+class NotABusinessProcessError(AppError):
+    """The description does not read as a business process, so there is no draft (RS-100)."""
+
+    status_code = 422
+    code = "not_a_process"
+
+
 class LimitExceededError(AppError):
     status_code = 422
     code = "limit_exceeded"

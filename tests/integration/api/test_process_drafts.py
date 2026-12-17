@@ -134,7 +134,9 @@ def test_an_empty_description_is_rejected(make_client: MakeClient) -> None:
 
 
 def test_an_answer_that_breaks_the_contract_answers_503(make_client: MakeClient) -> None:
-    empty = LLMDraftOutput(process_name="Invoices", process_description="", steps=[])
+    empty = LLMDraftOutput(
+        verdict="BUSINESS_PROCESS", process_name="Invoices", process_description="", steps=[]
+    )
     client = _drafts_on(make_client, FakeLLMProvider(draft_responder=lambda _: empty))
     response = client.post("/api/process-drafts", json={"description": DESCRIPTION})
 

@@ -110,10 +110,19 @@ class LLMDraftStep(_Strict):
     problems: list[str] = Field(max_length=_ITEMS)
 
 
+# The model says in the same answer whether the description is a business process (RS-100).
+# It stops honest misuse, not an attacker who controls the answer (ADR 0017).
+DraftVerdict = Literal["BUSINESS_PROCESS", "NOT_A_BUSINESS_PROCESS"]
+
+# A longer answer is rejected as a schema error, never cut (RS-100).
+MAX_DRAFT_STEPS = 20
+
+
 class LLMDraftOutput(_Strict):
+    verdict: DraftVerdict
     process_name: str = Field(max_length=_NAME)
     process_description: str = Field(max_length=_LONG)
-    steps: list[LLMDraftStep]
+    steps: list[LLMDraftStep] = Field(max_length=MAX_DRAFT_STEPS)
 
 
 # Field names the output schema must never contain (RS-27).
