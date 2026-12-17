@@ -101,7 +101,7 @@ How this repo tests, and what each test file proves. Read it before writing code
 | `test_get_embedder.py` | The default provider is fake and needs no key; the factory builds the configured embedder (RS-117) | The provider is a setting, not a code change |
 | `test_index.py` | The hash ignores key order and formatting, changes with a word and covers every sector file; the index has every catalog process; a stale, missing or broken index file is refused naming itself and the rebuild script (RS-118) | A catalog change never ships with an index built from the old one |
 
-`unit/test_retrieval_service.py` proves that retrieval embeds only the description, as query, ranks it with the rules of RS-116, never stores or logs it, and that the fake index is built in memory at startup (RS-118). `unit/test_build_catalog_index.py` proves the rebuild script writes the index of a real model and refuses the fake one.
+`unit/test_retrieval_service.py` proves that retrieval embeds only the description, as query, ranks it with the rules of RS-116, never stores or logs it, and that the fake index is built in memory at startup (RS-118). `unit/test_build_catalog_index.py` proves the rebuild script writes the index of a real model and refuses the fake one. `unit/test_retrieval_evaluation.py` proves the gold set in `tests/fixtures/retrieval_gold.json` has two descriptions for every catalog process plus descriptions that match none, that recall@3 and MRR count every miss, that the fake model stays at or above the fixed floors with no description outside the catalog retrieved, and that the threshold is a setting per model (RS-119).
 
 ### `integration/`: routes and storage on a real database
 
