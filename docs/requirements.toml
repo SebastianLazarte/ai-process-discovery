@@ -1,7 +1,7 @@
 # Product backlog, one GitHub issue per requirement (scripts/bootstrap_github.py).
 #
 # Scrum mapping: each user requirement (RU) is an epic written as a user story, each system
-# requirement (RS) is a backlog item (a user story or an enabler), and each block (B0 to B19)
+# requirement (RS) is a backlog item (a user story or an enabler), and each block (B0 to B20)
 # is a release with its milestone. Refined items carry Given/When/Then criteria, Fibonacci
 # points, a MoSCoW priority and a rank; items delivered before refinement keep their
 # original title and acceptance list. Status and sprint live in GitHub, not here.
@@ -102,6 +102,12 @@ name = "Modern interface"
 as_a = "demo visitor"
 i_want = "a clear, modern interface that shows the answer first"
 so_that = "I trust the product within seconds"
+
+[user_requirements.RU-16]
+name = "AI for approved accounts"
+as_a = "maintainer"
+i_want = "only people I approve by hand to use the AI on the public demo"
+so_that = "the API budget goes to people I know, while anyone can still try the rest of the product without an account"
 
 [[requirement]]
 id = "RS-01"
@@ -1669,10 +1675,10 @@ ru = "RU-14"
 block = "B14"
 area = "infra"
 kind = "enabler"
-title = "Cost and abuse guardrails for AI drafts in the public demo"
-points = 5
+title = "Cost and abuse limits for AI drafts from approved accounts (PDR 006)"
+points = 3
 priority = "must"
-rank = 38
+rank = 65
 
 [[requirement.criteria]]
 given = "LLM_DAILY_DRAFT_LIMIT, counted apart from the analysis quota without storing any text"
@@ -1680,19 +1686,24 @@ when = "it is reached"
 then = "the provider is not called and the client falls back to the manual form"
 
 [[requirement.criteria]]
+given = "LLM_ACCOUNT_DAILY_LIMIT, which counts the analyses with the LLM and the drafts of each approved account without storing any text"
+when = "one account reaches it"
+then = "that account's LLM calls are skipped until midnight UTC, as with the shared quota, while other approved accounts keep theirs"
+
+[[requirement.criteria]]
 given = "production Nginx"
 when = "one client sends more than 3 drafts a minute"
 then = "it gets 429"
 
 [[requirement.criteria]]
-given = "the public demo"
-when = "someone opens Other"
+given = "an approved account on the public demo"
+when = "it opens Describe it in your words"
 then = "the form warns that the text goes to an AI provider, must not hold real or personal data, and that only email addresses are masked"
 
 [[requirement.criteria]]
 given = "process_drafts_enabled"
 when = "the public demo turns it on"
-then = "RS-100 and this item are already merged"
+then = "RS-100, RS-125, RS-126, RS-127 and this item are already merged"
 
 [[requirement]]
 id = "RS-102"
@@ -2469,3 +2480,152 @@ then = "the risk acceptance of a finding that cannot be fixed in time comes out 
 given = "docs/design"
 when = "the catalog is described"
 then = "each security operations process names a public source, such as NIST, CISA or FIRST"
+
+[[requirement]]
+id = "RS-125"
+ru = "RU-16"
+block = "B20"
+area = "api"
+kind = "story"
+title = "Sign up and sign in to ask for AI access (ADR 0024)"
+as_a = "demo visitor"
+i_want = "to create an account with my email and a password, and sign in"
+so_that = "the maintainer can enable the AI of the demo for me"
+points = 5
+priority = "must"
+rank = 62
+
+[[requirement.criteria]]
+given = "the sign-up form on the public demo"
+when = "I send an email and a password of 12 to 128 characters"
+then = "a pending account is created, the password is stored only as a scrypt hash, and the page says that the maintainer approves requests by hand"
+
+[[requirement.criteria]]
+given = "an email that already has an account"
+when = "someone signs up with it"
+then = "the answer is the same 202 and message as for a new email, and no second account is created"
+
+[[requirement.criteria]]
+given = "an account in any status"
+when = "I sign in with its password"
+then = "I get an apd_session cookie (HttpOnly, Secure, SameSite=Lax, Path=/api, 7 days) whose token is stored only as a hash, and the client shows my email and whether my AI access is pending, approved or revoked"
+
+[[requirement.criteria]]
+given = "a wrong password or an unknown email"
+when = "I sign in"
+then = "both get the same 401 and message"
+
+[[requirement.criteria]]
+given = "a signed-in browser"
+when = "I sign out or the session expires"
+then = "the session is gone on the server and the next request has no account"
+
+[[requirement.criteria]]
+given = "production Nginx"
+when = "one client sends more than 5 sign-up or sign-in requests a minute"
+then = "it gets 429, and the fail2ban jail counts that zone"
+
+[[requirement.criteria]]
+given = "any account request"
+when = "it is logged"
+then = "the log holds the account id at most, never the email, the password or the token"
+
+[[requirement.criteria]]
+given = "the sign-up and sign-in screens"
+when = "axe checks them at 1280 px and 375 px"
+then = "it finds no serious or critical violation"
+
+[[requirement]]
+id = "RS-126"
+ru = "RU-16"
+block = "B20"
+area = "api"
+kind = "story"
+title = "Approve, revoke and delete accounts with a server command (ADR 0024)"
+as_a = "maintainer"
+i_want = "to list the pending account requests and approve, revoke or delete an account from the server"
+so_that = "only people I know spend the API budget, and anyone can have their account removed"
+points = 3
+priority = "must"
+rank = 63
+
+[[requirement.criteria]]
+given = "pending requests"
+when = "I run python -m app.accounts list --pending"
+then = "it prints each email, status and request date, oldest first"
+
+[[requirement.criteria]]
+given = "a pending account"
+when = "I approve it"
+then = "its next request with an open session gets AI access without signing in again"
+
+[[requirement.criteria]]
+given = "an approved account"
+when = "I revoke it"
+then = "its next LLM request is refused, while signing in and the rest of the demo keep working"
+
+[[requirement.criteria]]
+given = "an account"
+when = "I delete it"
+then = "the account, its sessions and its usage rows are gone, and the email can sign up again"
+
+[[requirement.criteria]]
+given = "the API"
+when = "its routes are listed"
+then = "none lists, approves, revokes or deletes accounts"
+
+[[requirement.criteria]]
+given = "a sign-up"
+when = "it is logged"
+then = "there is one account_requested record with the account id"
+
+[[requirement.criteria]]
+given = "SECURITY.md and docs/runbook/production.md"
+when = "they are read"
+then = "they say what an account keeps, that the purge does not delete accounts, how to ask for deletion, and how the maintainer approves a request"
+
+[[requirement]]
+id = "RS-127"
+ru = "RU-16"
+block = "B20"
+area = "llm"
+kind = "enabler"
+title = "The LLM answers only approved accounts on the public demo (PDR 006, ADR 0024)"
+points = 5
+priority = "must"
+rank = 64
+
+[[requirement.criteria]]
+given = "llm_requires_account on and a request without an approved account"
+when = "an analysis with the LLM runs"
+then = "every figure and recommendation comes back, the provider is not called, no quota is spent, and llm_status is unavailable with error_kind account_required"
+
+[[requirement.criteria]]
+given = "llm_requires_account on and drafts on"
+when = "a draft is requested without an approved account"
+then = "the API answers 401 without a session and 403 for a pending or revoked account, and the provider is not called"
+
+[[requirement.criteria]]
+given = "an approved account"
+when = "it runs an analysis with the LLM or asks for a draft"
+then = "the provider is called as today, within the daily limits"
+
+[[requirement.criteria]]
+given = "llm_requires_account false, which is the default"
+when = "an analysis or a draft runs"
+then = "no account is needed, so local installs, CI and the e2e walkthroughs work as today"
+
+[[requirement.criteria]]
+given = "deploy/compose.prod.yaml"
+when = "the public demo starts"
+then = "llm_requires_account is true, and /meta reports it to the client"
+
+[[requirement.criteria]]
+given = "no approved account on the public demo"
+when = "Results shows the AI interpretation, or I choose Describe it in your words"
+then = "the client says that the AI is for approved accounts and links to sign up or sign in, while every figure, the catalog and the manual form stay available"
+
+[[requirement.criteria]]
+given = "the README tour"
+when = "it is read"
+then = "it says which steps need an approved account and that the rest needs none"

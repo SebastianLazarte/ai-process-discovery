@@ -1,6 +1,6 @@
 # ADR 0019: An anonymous visitor cookie scopes the process lists on the public demo
 
-**Status:** accepted · 2026-11-03 · amends ADR 0008 (what the public demo shows)
+**Status:** accepted · 2026-11-03 · amends ADR 0008 (what the public demo shows); a second cookie, `apd_session`, added by ADR 0024 for accounts
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0017: Accepted risk of AI-drafted processes
 
-**Status:** accepted · 2026-12-17 · decisions approved by the Product Owner in PR #199
+**Status:** accepted · 2026-12-17 · decisions approved by the Product Owner in PR #199; who may call the LLM and when drafts turn on amended by ADR 0024
 
 ## Context
 
