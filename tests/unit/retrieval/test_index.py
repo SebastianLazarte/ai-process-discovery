@@ -107,6 +107,22 @@ def test_the_hash_keeps_accents_as_they_are() -> None:
 
 
 @pytest.mark.req("RS-118", criterion=1)
+@pytest.mark.parametrize("sector", sorted(catalog_files()))
+def test_the_hash_of_the_catalog_files_covers_every_sector_file(sector: str) -> None:
+    catalog = catalog_files()
+    without = {key: value for key, value in catalog.items() if key != sector}
+    assert catalog_hash(without) != catalog_hash(catalog)
+
+
+@pytest.mark.req("RS-118", criterion=1)
+def test_the_index_of_the_catalog_files_has_every_process_of_every_sector() -> None:
+    catalog = catalog_files()
+    slugs = {t["slug"] for sector in catalog.values() for t in sector["templates"]}
+    index = build_index(FakeEmbedder(), catalog)
+    assert {chunk.process_slug for chunk in index.chunks} == slugs
+
+
+@pytest.mark.req("RS-118", criterion=1)
 def test_building_embeds_every_chunk_text_once_as_document() -> None:
     spy = SpyEmbedder()
     build_index(spy, CATALOG)

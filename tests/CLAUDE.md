@@ -99,6 +99,9 @@ How this repo tests, and what each test file proves. Read it before writing code
 | `test_chunks.py` | One chunk per step and one per process, each starting with sector and process; tools listed; enum traits left out; the real catalog chunks completely (RS-117) | What the embedder sees is what retrieval can match |
 | `test_fake_embedder.py` | Deterministic across hash seeds, 256 dimensions, unit length, offline; shared words mean more similarity (RS-117) | Tests and the default deployment never call an embedding API |
 | `test_get_embedder.py` | The default provider is fake and needs no key; the factory builds the configured embedder (RS-117) | The provider is a setting, not a code change |
+| `test_index.py` | The hash ignores key order and formatting, changes with a word and covers every sector file; the index has every catalog process; a stale, missing or broken index file is refused naming itself and the rebuild script (RS-118) | A catalog change never ships with an index built from the old one |
+
+`unit/test_retrieval_service.py` proves that retrieval embeds only the description, as query, ranks it with the rules of RS-116, never stores or logs it, and that the fake index is built in memory at startup (RS-118). `unit/test_build_catalog_index.py` proves the rebuild script writes the index of a real model and refuses the fake one.
 
 ### `integration/`: routes and storage on a real database
 
