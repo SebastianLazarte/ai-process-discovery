@@ -2280,7 +2280,7 @@ rank = 56
 [[requirement.criteria]]
 given = "the gold set"
 when = "it is read"
-then = "each of the 21 catalog processes has at least two descriptions written as a visitor would, plus descriptions that match no process"
+then = "each catalog process (24 in eight sectors since RS-124) has at least two descriptions written as a visitor would, plus descriptions that match no process"
 
 [[requirement.criteria]]
 given = "the fake embedder"

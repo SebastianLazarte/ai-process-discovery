@@ -4,7 +4,7 @@
 
 ## Problem
 
-Epic RU-14 lets a visitor describe a process in their own words and get a draft of its steps (RS-98 to RS-101, block B14). A model that drafts from a free description alone invents steps, roles and tools that only sound right, and the visitor cannot tell which ones came from where. The sector catalog of RU-13 already holds 21 reviewed processes in seven sectors, step by step, with no numbers in them. A draft built from scratch ignores all of that.
+Epic RU-14 lets a visitor describe a process in their own words and get a draft of its steps (RS-98 to RS-101, block B14). A model that drafts from a free description alone invents steps, roles and tools that only sound right, and the visitor cannot tell which ones came from where. The sector catalog of RU-13 already holds 24 reviewed processes in eight sectors, step by step, with no numbers in them. A draft built from scratch ignores all of that.
 
 ## Decision
 
