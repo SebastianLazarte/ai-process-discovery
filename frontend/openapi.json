@@ -822,6 +822,54 @@
         }
       }
     },
+    "/process-drafts": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Draft Process",
+        "description": "Steps with qualitative traits drafted from a description. Nothing is stored.",
+        "operationId": "draft_process_process_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessDraftCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessDraft"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI drafts are not enabled on this deployment"
+          },
+          "503": {
+            "description": "The LLM could not draft the process; use the manual form"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/portfolio": {
       "get": {
         "tags": [
@@ -1987,6 +2035,55 @@
           "executions_per_month"
         ],
         "title": "ProcessCreate"
+      },
+      "ProcessDraft": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepTraits"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "steps"
+        ],
+        "title": "ProcessDraft"
+      },
+      "ProcessDraftCreate": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Description",
+            "description": "The process in the person's own words, in any language."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "ProcessDraftCreate"
       },
       "ProcessRead": {
         "properties": {

@@ -1,16 +1,22 @@
-"""Anthropic adapter: structured output validated against ``LLMAnalysisOutput``.
+"""Anthropic adapter: structured output validated against the LLM contracts.
 
 Everything provider-specific stays in this module: SDK client, model, timeouts,
 retries, refusal fallbacks and error mapping. Callers only see ``LLMProviderError``.
 """
 
 import logging
+from typing import Any
 
 import anthropic
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
-from app.llm.prompts import SYSTEM_PROMPT, build_user_prompt
+from app.llm.prompts import (
+    DRAFT_SYSTEM_PROMPT,
+    SYSTEM_PROMPT,
+    build_draft_prompt,
+    build_user_prompt,
+)
 from app.llm.provider import (
     LLMConfigurationError,
     LLMProviderError,
@@ -18,7 +24,7 @@ from app.llm.provider import (
     LLMSchemaError,
     LLMTimeoutError,
 )
-from app.llm.schemas import LLMAnalysisOutput, LLMAnalysisRequest
+from app.llm.schemas import LLMAnalysisOutput, LLMAnalysisRequest, LLMDraftOutput, LLMDraftRequest
 
 logger = logging.getLogger(__name__)
 
@@ -29,9 +35,13 @@ MAX_OUTPUT_TOKENS = 16000
 
 
 class AnthropicProvider:
-    def __init__(self, client: anthropic.Anthropic, model: str) -> None:
+    def __init__(
+        self, client: anthropic.Anthropic, model: str, draft_model: str | None = None
+    ) -> None:
         self._client = client
         self._model = model
+        # Drafts use the analysis model unless they have their own (RS-98, PR #199).
+        self._draft_model = draft_model or model
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "AnthropicProvider":
@@ -47,7 +57,7 @@ class AnthropicProvider:
             )
         except anthropic.AnthropicError as exc:
             raise LLMConfigurationError(f"cannot create Anthropic client: {exc}") from exc
-        return cls(client, settings.anthropic_model)
+        return cls(client, settings.anthropic_model, settings.draft_model)
 
     @property
     def name(self) -> str:
@@ -57,18 +67,63 @@ class AnthropicProvider:
     def model(self) -> str:
         return self._model
 
+    @property
+    def draft_model(self) -> str:
+        return self._draft_model
+
     def analyze_process(self, request: LLMAnalysisRequest) -> LLMAnalysisOutput:
+        return self._parse(
+            model=self._model,
+            system=SYSTEM_PROMPT,
+            user=build_user_prompt(request),
+            output_format=LLMAnalysisOutput,
+        )
+
+    def draft_process(self, request: LLMDraftRequest) -> LLMDraftOutput:
+        return self._parse(
+            model=self._draft_model,
+            system=DRAFT_SYSTEM_PROMPT,
+            user=build_draft_prompt(request),
+            output_format=LLMDraftOutput,
+        )
+
+    def _parse[Output: BaseModel](
+        self, *, model: str, system: str, user: str, output_format: type[Output]
+    ) -> Output:
+        response = self._call(
+            model=model,
+            max_tokens=MAX_OUTPUT_TOKENS,
+            system=system,
+            messages=[{"role": "user", "content": user}],
+            output_format=output_format,
+            output_config={"effort": "medium"},
+            betas=[FALLBACK_BETA],
+            fallbacks="default",
+        )
+
+        logger.info(
+            "llm_call_completed",
+            extra={
+                "provider": self.name,
+                "model": response.model,
+                "stop_reason": response.stop_reason,
+                "input_tokens": response.usage.input_tokens,
+                "output_tokens": response.usage.output_tokens,
+            },
+        )
+
+        if response.stop_reason == "refusal":
+            raise LLMRefusalError("the model declined the request")
+        if response.stop_reason == "max_tokens":
+            raise LLMSchemaError("model output was truncated")
+        parsed = response.parsed_output
+        if not isinstance(parsed, output_format):
+            raise LLMSchemaError("model returned no structured output")
+        return parsed
+
+    def _call(self, **kwargs: Any) -> Any:
         try:
-            response = self._client.beta.messages.parse(
-                model=self._model,
-                max_tokens=MAX_OUTPUT_TOKENS,
-                system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": build_user_prompt(request)}],
-                output_format=LLMAnalysisOutput,
-                output_config={"effort": "medium"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
-            )
+            return self._client.beta.messages.parse(**kwargs)
         except ValidationError as exc:
             raise LLMSchemaError(
                 f"model output does not match the schema ({exc.error_count()} errors)"
@@ -89,23 +144,3 @@ class AnthropicProvider:
             raise LLMProviderError(f"provider returned HTTP {exc.status_code}") from exc
         except anthropic.APIConnectionError as exc:
             raise LLMProviderError("cannot reach the provider") from exc
-
-        logger.info(
-            "llm_call_completed",
-            extra={
-                "provider": self.name,
-                "model": response.model,
-                "stop_reason": response.stop_reason,
-                "input_tokens": response.usage.input_tokens,
-                "output_tokens": response.usage.output_tokens,
-            },
-        )
-
-        if response.stop_reason == "refusal":
-            raise LLMRefusalError("the model declined the request")
-        if response.stop_reason == "max_tokens":
-            raise LLMSchemaError("model output was truncated")
-        parsed = response.parsed_output
-        if parsed is None:
-            raise LLMSchemaError("model returned no structured output")
-        return parsed

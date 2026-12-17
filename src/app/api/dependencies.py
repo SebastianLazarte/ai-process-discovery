@@ -6,9 +6,11 @@ from fastapi import Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.errors import NotFoundError
 from app.llm.provider import LLMProvider
 from app.services.analysis_service import AnalysisService
 from app.services.demo_service import DemoService
+from app.services.draft_service import DraftService
 from app.services.portfolio_service import PortfolioService
 from app.services.process_service import ProcessService
 from app.services.template_service import TemplateService
@@ -109,3 +111,19 @@ def get_portfolio_service(session: SessionDep) -> PortfolioService:
 
 
 PortfolioServiceDep = Annotated[PortfolioService, Depends(get_portfolio_service)]
+
+
+def require_process_drafts(settings: SettingsDep) -> None:
+    """AI drafts answer 404 until the deployment turns them on (RS-98, ADR 0017).
+
+    A dependency runs before the body is validated, so an invalid body gets 404 too.
+    """
+    if not settings.process_drafts_enabled:
+        raise NotFoundError("AI drafts are not enabled on this deployment")
+
+
+def get_draft_service(provider: ProviderDep) -> DraftService:
+    return DraftService(provider)
+
+
+DraftServiceDep = Annotated[DraftService, Depends(get_draft_service)]

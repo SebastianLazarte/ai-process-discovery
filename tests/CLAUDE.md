@@ -87,8 +87,9 @@ How this repo tests, and what each test file proves. Read it before writing code
 | File | Proves | Why it matters |
 |---|---|---|
 | `unit/llm/test_schemas.py` | The output schema has no field for hours, cost, score, savings, payback or ROI; extra fields and out-of-range confidence are rejected; `FakeLLMProvider` is deterministic and flags sensitive steps; the prompt is versioned | Hard rule 2: the LLM cannot carry a number into the analysis |
-| `unit/llm/test_anthropic_provider.py` | With a stubbed SDK, valid output is accepted, every failure becomes `LLMProviderError`, the factory picks the configured adapter (RS-29) | A provider failure degrades the analysis instead of breaking it |
-| `provider/test_anthropic_contract.py` | The real model returns valid structured output (`-m llm`) | Catches a breaking change on the provider side |
+| `unit/llm/test_drafts.py` | The draft schema has the traits of a template step and no numeric type or figure field; the fake drafts one step per sentence, deterministically and in the language of the description; enum values never change; the draft prompt is versioned (RS-98) | Hard rule 2 for drafts: the AI never proposes a number |
+| `unit/llm/test_anthropic_provider.py` | With a stubbed SDK, valid output is accepted, every failure becomes `LLMProviderError`, the factory picks the configured adapter (RS-29); drafts use `draft_model` or the analysis model (RS-98) | A provider failure degrades the analysis instead of breaking it |
+| `provider/test_anthropic_contract.py` | The real model returns valid structured output, and drafts a Spanish description in Spanish (`-m llm`) | Catches a breaking change on the provider side |
 
 ### `unit/retrieval/`: catalog chunks and embedders
 
@@ -107,6 +108,7 @@ How this repo tests, and what each test file proves. Read it before writing code
 | `api/test_api_routes.py` | The API answers under `/api` only, old docs URLs answer 301, the root belongs to Next.js (RS-69, RS-80) | Routing matches production Nginx |
 | `api/test_demos.py` | A demo with assumptions comes with a first analysis that never calls the LLM nor spends quota (RS-89) | Demos are free and reproducible |
 | `api/test_process_templates.py` | Catalog grouped by sector, steps with traits and no numbers, each template creates a process in one request (RS-95, RS-96) | Templates never guess a figure |
+| `api/test_process_drafts.py` | A draft returns steps with template traits and no number, stores nothing, is deterministic with the fake; 404 while drafts are off, even for an invalid body; a provider failure answers 503 (RS-98) | The draft is a suggestion the person reviews, never a stored fact |
 | `api/test_step_frequency.py` | Plain-word choices set the rate and are kept; a choice and a rate together return 422 (RS-115) | One source of truth per figure |
 | `api/test_visitor.py` | On the public demo a browser without a valid cookie gets a new `apd_visitor` id with its attributes; created processes and loaded demos carry it; each visitor lists only their own processes; access by id is unchanged; no body holds the id; outside the demo no cookie and every process listed (RS-110) | The demo lists never mix strangers' data, and shared links keep working |
 | `api/test_portfolio.py` | `GET /portfolio` sums the latest analysis of each process, lists the processes not analysed apart, holds only the visitor's processes on the demo, and its contract has no field from the LLM (RS-112) | The band on Home prints these figures as they come |

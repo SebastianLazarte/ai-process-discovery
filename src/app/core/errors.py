@@ -23,6 +23,13 @@ class SensitiveDataConfirmationError(ConflictError):
     code = "sensitive_data_confirmation_required"
 
 
+class DraftUnavailableError(AppError):
+    """The LLM could not draft a process; the client falls back to the manual form (RS-98)."""
+
+    status_code = 503
+    code = "draft_unavailable"
+
+
 class LimitExceededError(AppError):
     status_code = 422
     code = "limit_exceeded"
