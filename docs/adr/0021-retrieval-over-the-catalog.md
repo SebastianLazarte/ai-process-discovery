@@ -4,7 +4,7 @@
 
 ## Context
 
-PDR 005 grounds the drafts of RU-14 in the sector catalog: before the model drafts the steps of a described process, the API retrieves the closest catalog processes. The catalog is small and owned by the project: seven JSON files, 21 processes, about a hundred steps, no numbers, loaded by `TemplateService`. The repo has no embeddings, vectors or search today, and `LLMProvider` (ADR 0004) has a single method, `analyze_process`. Anthropic offers no embedding model; its documentation points to Voyage AI.
+PDR 005 grounds the drafts of RU-14 in the sector catalog: before the model drafts the steps of a described process, the API retrieves the closest catalog processes. The catalog is small and owned by the project: eight JSON files, 24 processes, about 140 steps, no numbers, loaded by `TemplateService`. The repo has no embeddings, vectors or search today, and `LLMProvider` (ADR 0004) has a single method, `analyze_process`. Anthropic offers no embedding model; its documentation points to Voyage AI.
 
 ## Decision
 
@@ -30,13 +30,13 @@ PDR 005 grounds the drafts of RU-14 in the sector catalog: before the model draf
 
 | Alternative | Why not |
 |---|---|
-| pgvector or a vector database | About 120 vectors fit in memory and rank in microseconds. Revisit past some ten thousand chunks or with content per visitor |
+| pgvector or a vector database | About 170 vectors fit in memory and rank in microseconds. Revisit past some ten thousand chunks or with content per visitor |
 | Native `search_result` blocks with citations | Claude cites them well, but the API rejects citations together with structured output, which ADR 0004 and hard rule 2 rely on. `grounded_on` keeps the schema and is checked by Python |
 | An `embed` method on `LLMProvider` | Couples two vendors and two concerns; the Anthropic adapter would have nothing to implement |
 | A local open-weight model (`voyage-4-nano` or similar) | No key, but a large runtime and model download in the API image for a corpus this small |
 | Keyword search only (BM25) | No dependency, but misses a description that uses other words than the catalog. Kept in mind as the hybrid half if evaluation shows exact terms matter |
 | Whole processes as the only chunks | Coarser: the draft needs to know which steps matched, not only which process |
-| A reranker | Another call and vendor product with only 21 candidates to order |
+| A reranker | Another call and vendor product with only 24 candidates to order |
 
 ## How to revert
 
