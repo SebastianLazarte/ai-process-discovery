@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { get, useForm, useWatch } from "react-hook-form";
-import type { FieldPath } from "react-hook-form";
+import type { FieldError, FieldErrors, FieldPath } from "react-hook-form";
 
 import { ApiError, applyFieldErrors } from "@/lib/api";
 import { keys, useProcess, useRunAnalysis } from "@/lib/api/queries";
@@ -142,7 +142,8 @@ function AnalyseForm({ process }: { process: ProcessRead }) {
   const failure = run.error instanceof ApiError && !run.error.isFieldError ? run.error : null;
   const status: WaitStatus =
     withLlm && run.isPending ? "running" : withLlm && failure ? "failed" : "idle";
-  const error = (name: FieldPath<Values>): string | undefined => get(errors, name)?.message;
+  const error = (name: FieldPath<Values>): string | undefined =>
+    get<FieldErrors<Values>, FieldError | undefined>(errors, name)?.message;
 
   return (
     <Panel id="analyse-title" title="Analyse">
