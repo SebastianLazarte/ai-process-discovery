@@ -27,7 +27,7 @@ Areas marked * have their own CLAUDE.md with Read, Rules and Verify. It loads wh
 | Orchestrating an analysis or a blueprint | `src/app/services/` | ADR 0001, ADR 0004 |
 | HTTP routes | `src/app/api/`* | ADR 0003, ADR 0009, ADR 0016 |
 | HTTP contracts, storage, repositories | `src/app/models/`*, `src/app/repositories/` | ADR 0003, ADR 0002 |
-| LLM adapter or prompt | `src/app/llm/`* | ADR 0004 |
+| LLM adapter or prompt | `src/app/llm/`* | ADR 0004, ADR 0017 |
 | Retrieval over the catalog (embedder, index, gold set) | `src/app/retrieval/` (planned) | PDR 005, ADR 0021 |
 | Next.js client | `frontend/`* | ADR 0009, ADR 0013, ADR 0014, ADR 0015, ADR 0016, ADR 0018 |
 | UX research, wireframes, tokens, component specs | `docs/design/` | ADR 0013 |
@@ -38,7 +38,7 @@ Areas marked * have their own CLAUDE.md with Read, Rules and Verify. It loads wh
 | Write or amend an ADR, PDR or runbook | `docs/`* | decision index in `docs/CLAUDE.md` |
 | Retired clients: vanilla `web/` (replaced) and Streamlit (retired), gone in 2.0.0 | git history, tag `v1.5.0` | ADR 0007 (replaced by ADR 0009), ADR 0005 (retired) |
 
-ADRs in `docs/adr/`: `0001-deterministic-first-analysis.md`, `0002-sqlite-locally-postgresql-in-ci.md`, `0003-separate-domain-contracts-persistence.md`, `0004-provider-agnostic-llm-anthropic-first.md`, `0005-streamlit-as-rest-client.md`, `0006-github-flow-ci-and-releases.md`, `0007-vanilla-web-client-served-by-fastapi.md`, `0008-public-demo-on-own-vps.md`, `0009-nextjs-frontend-as-separate-service.md`, `0010-dependency-update-policy.md`, `0011-automated-quality-gauntlet.md`, `0012-test-quality-standard.md`, `0013-design-system-and-design-to-code.md`, `0014-keep-the-vanilla-client-look.md`, `0015-parity-screens-take-web-as-spec.md`, `0016-nextjs-at-the-root-from-2-0-0.md`, `0018-graphite-modern-take-on-the-vanilla-look.md`, `0019-anonymous-visitor-cookie-scopes-lists.md`, `0020-aggregate-usage-counters.md`, `0021-retrieval-over-the-catalog.md`, `0022-claude-as-co-author.md`, `0023-path-scoped-ci-jobs.md`.
+ADRs in `docs/adr/`: `0001-deterministic-first-analysis.md`, `0002-sqlite-locally-postgresql-in-ci.md`, `0003-separate-domain-contracts-persistence.md`, `0004-provider-agnostic-llm-anthropic-first.md`, `0005-streamlit-as-rest-client.md`, `0006-github-flow-ci-and-releases.md`, `0007-vanilla-web-client-served-by-fastapi.md`, `0008-public-demo-on-own-vps.md`, `0009-nextjs-frontend-as-separate-service.md`, `0010-dependency-update-policy.md`, `0011-automated-quality-gauntlet.md`, `0012-test-quality-standard.md`, `0013-design-system-and-design-to-code.md`, `0014-keep-the-vanilla-client-look.md`, `0015-parity-screens-take-web-as-spec.md`, `0016-nextjs-at-the-root-from-2-0-0.md`, `0017-accepted-risk-of-ai-drafted-processes.md`, `0018-graphite-modern-take-on-the-vanilla-look.md`, `0019-anonymous-visitor-cookie-scopes-lists.md`, `0020-aggregate-usage-counters.md`, `0021-retrieval-over-the-catalog.md`, `0022-claude-as-co-author.md`, `0023-path-scoped-ci-jobs.md`.
 
 ## Commands
 

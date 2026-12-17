@@ -121,7 +121,9 @@ def test_build_provider_picks_the_configured_adapter() -> None:
 # Drafts of a process from a description (RS-98)
 
 DRAFT_REQUEST = LLMDraftRequest(description="Approve the supplier invoice.")
-DRAFT = LLMDraftOutput(process_name="Invoices", process_description="", steps=[])
+DRAFT = LLMDraftOutput(
+    verdict="BUSINESS_PROCESS", process_name="Invoices", process_description="", steps=[]
+)
 
 
 def _draft_provider(draft_model: str | None) -> tuple[AnthropicProvider, _Messages]:
