@@ -8,7 +8,7 @@ import pytest
 
 from app.core.config import Settings
 from app.llm.providers.anthropic import AnthropicProvider
-from app.llm.schemas import LLMAnalysisRequest, LLMStepContext
+from app.llm.schemas import LLMAnalysisRequest, LLMDraftRequest, LLMStepContext
 
 
 @pytest.mark.llm
@@ -44,3 +44,20 @@ def test_real_provider_returns_valid_structured_output() -> None:
     )
     output = provider.analyze_process(request)
     assert [s.step_id for s in output.step_assessments] == ["step-1"]
+
+
+@pytest.mark.llm
+@pytest.mark.req("RS-98", criterion=6)
+def test_real_provider_drafts_a_spanish_description_in_spanish_with_english_enums() -> None:
+    provider = AnthropicProvider.from_settings(Settings(llm_provider="anthropic"))
+    draft = provider.draft_process(
+        LLMDraftRequest(
+            description=(
+                "Los proveedores envían sus facturas por correo. Un administrativo las "
+                "registra en el ERP, el comprador las aprueba y tesorería programa el pago."
+            )
+        )
+    )
+    assert draft.steps
+    words = " ".join(step.name for step in draft.steps).lower().split()
+    assert {"de", "la", "el", "las", "los", "en", "y", "factura", "facturas"} & set(words)

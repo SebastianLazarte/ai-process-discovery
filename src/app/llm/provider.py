@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from app.llm.schemas import LLMAnalysisOutput, LLMAnalysisRequest
+from app.llm.schemas import LLMAnalysisOutput, LLMAnalysisRequest, LLMDraftOutput, LLMDraftRequest
 
 
 class LLMProviderError(Exception):
@@ -28,7 +28,7 @@ class LLMConfigurationError(LLMProviderError):
 
 
 class LLMProvider(Protocol):
-    """What the analysis service needs from any model provider."""
+    """What the analysis and draft services need from any model provider."""
 
     @property
     def name(self) -> str: ...
@@ -37,3 +37,5 @@ class LLMProvider(Protocol):
     def model(self) -> str: ...
 
     def analyze_process(self, request: LLMAnalysisRequest) -> LLMAnalysisOutput: ...
+
+    def draft_process(self, request: LLMDraftRequest) -> LLMDraftOutput: ...

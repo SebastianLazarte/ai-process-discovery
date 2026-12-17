@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     anthropic_model: str = DEFAULT_ANTHROPIC_MODEL
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 2
+    # Model for AI drafts of a process (RS-98). Unset or empty: the analysis model above,
+    # which resists prompt injection better than a smaller one (PR #199).
+    draft_model: str | None = None
     # Analyses that may ask the LLM per UTC day, across every instance. None means no limit.
     llm_daily_limit: int | None = Field(default=None, ge=0)
 

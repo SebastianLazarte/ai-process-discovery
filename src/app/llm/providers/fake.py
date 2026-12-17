@@ -1,11 +1,15 @@
 """Deterministic provider for demos, CI and tests. No network, no key."""
 
+import re
 from collections.abc import Callable
 
 from app.llm.provider import LLMProviderError
 from app.llm.schemas import (
     LLMAnalysisOutput,
     LLMAnalysisRequest,
+    LLMDraftOutput,
+    LLMDraftRequest,
+    LLMDraftStep,
     LLMProcessRisk,
     LLMStepAssessment,
     SuggestedMethod,
@@ -23,17 +27,21 @@ _METHOD_BY_RULE: dict[str, SuggestedMethod] = {
 class FakeLLMProvider:
     """Answers from the rules context with fixed wording.
 
-    Tests can inject a ``responder`` to return a specific output, or an ``error`` to raise.
+    Tests can inject a ``responder`` or a ``draft_responder`` to return a specific output, or
+    an ``error`` that both analyses and drafts raise.
     """
 
     def __init__(
         self,
         responder: Callable[[LLMAnalysisRequest], LLMAnalysisOutput] | None = None,
         error: LLMProviderError | None = None,
+        draft_responder: Callable[[LLMDraftRequest], LLMDraftOutput] | None = None,
     ) -> None:
         self._responder = responder
         self._error = error
+        self._draft_responder = draft_responder
         self.calls: list[LLMAnalysisRequest] = []
+        self.draft_calls: list[LLMDraftRequest] = []
 
     @property
     def name(self) -> str:
@@ -50,6 +58,14 @@ class FakeLLMProvider:
         if self._responder is not None:
             return self._responder(request)
         return _default_answer(request)
+
+    def draft_process(self, request: LLMDraftRequest) -> LLMDraftOutput:
+        self.draft_calls.append(request)
+        if self._error is not None:
+            raise self._error
+        if self._draft_responder is not None:
+            return self._draft_responder(request)
+        return _default_draft(request)
 
 
 def _default_answer(request: LLMAnalysisRequest) -> LLMAnalysisOutput:
@@ -96,4 +112,45 @@ def _default_answer(request: LLMAnalysisRequest) -> LLMAnalysisOutput:
             )
         ],
         unknowns=[],
+    )
+
+
+# One step per sentence of the description, in its own words, so the draft keeps the
+# language of the description without a model.
+_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+|\n+")
+_FAKE_MAX_STEPS = 20
+_NAME_LENGTH = 200
+
+
+def _sentences(text: str) -> list[str]:
+    parts = (part.strip().rstrip(".!?;").strip() for part in _SENTENCE_END.split(text))
+    return [part[:_NAME_LENGTH] for part in parts if part][:_FAKE_MAX_STEPS]
+
+
+def _default_draft(request: LLMDraftRequest) -> LLMDraftOutput:
+    sentences = _sentences(request.description) or ["Describe the first step"]
+    steps = [
+        LLMDraftStep(
+            name=sentence,
+            description="",
+            responsible_role="",
+            tools=[],
+            input_description="",
+            output_description="",
+            repetitiveness="UNKNOWN",
+            rule_clarity="UNKNOWN",
+            input_type="UNKNOWN",
+            integration_readiness="UNKNOWN",
+            requires_human_judgement=False,
+            requires_human_approval=False,
+            handles_sensitive_data=False,
+            criticality="UNKNOWN",
+            problems=[],
+        )
+        for sentence in sentences
+    ]
+    return LLMDraftOutput(
+        process_name=sentences[0],
+        process_description=request.description[:2000],
+        steps=steps,
     )

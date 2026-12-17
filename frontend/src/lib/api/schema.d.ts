@@ -276,6 +276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/process-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Process
+         * @description Steps with qualitative traits drafted from a description. Nothing is stored.
+         */
+        post: operations["draft_process_process_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portfolio": {
         parameters: {
             query?: never;
@@ -709,6 +729,26 @@ export interface components {
             hourly_cost?: number | string | null;
             /** Steps */
             steps?: components["schemas"]["StepFields"][];
+        };
+        /** ProcessDraft */
+        ProcessDraft: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Steps */
+            steps: components["schemas"]["StepTraits"][];
+        };
+        /** ProcessDraftCreate */
+        ProcessDraftCreate: {
+            /**
+             * Description
+             * @description The process in the person's own words, in any language.
+             */
+            description: string;
         };
         /** ProcessRead */
         ProcessRead: {
@@ -1835,6 +1875,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SectorTemplates"][];
                 };
+            };
+        };
+    };
+    draft_process_process_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcessDraftCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessDraft"];
+                };
+            };
+            /** @description AI drafts are not enabled on this deployment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The LLM could not draft the process; use the manual form */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

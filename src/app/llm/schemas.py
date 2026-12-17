@@ -72,6 +72,50 @@ class LLMAnalysisRequest(_Strict):
     steps: list[LLMStepContext]
 
 
+# Drafts of a process from a description (RS-98). The draft holds the same qualitative traits
+# as a catalog template and nowhere to put a number: the person types every figure.
+
+DraftLevel = Literal["LOW", "MEDIUM", "HIGH", "UNKNOWN"]
+DraftInputType = Literal[
+    "DIGITAL_STRUCTURED", "DIGITAL_UNSTRUCTURED", "PHYSICAL", "MIXED", "UNKNOWN"
+]
+DraftIntegrationReadiness = Literal["NONE", "PARTIAL", "GOOD", "UNKNOWN"]
+
+# Text limits of the HTTP contract (`models/schemas/process.py`), repeated here so an answer
+# that would not fit is a schema error at the boundary. `llm/` imports no HTTP contract.
+_NAME = 200
+_LONG = 2000
+_ITEMS = 20
+
+
+class LLMDraftRequest(_Strict):
+    description: str
+
+
+class LLMDraftStep(_Strict):
+    name: str = Field(min_length=1, max_length=_NAME)
+    description: str = Field(max_length=_LONG)
+    responsible_role: str = Field(max_length=_NAME)
+    tools: list[str] = Field(max_length=_ITEMS)
+    input_description: str = Field(max_length=_LONG)
+    output_description: str = Field(max_length=_LONG)
+    repetitiveness: DraftLevel
+    rule_clarity: DraftLevel
+    input_type: DraftInputType
+    integration_readiness: DraftIntegrationReadiness
+    requires_human_judgement: bool
+    requires_human_approval: bool
+    handles_sensitive_data: bool
+    criticality: DraftLevel
+    problems: list[str] = Field(max_length=_ITEMS)
+
+
+class LLMDraftOutput(_Strict):
+    process_name: str = Field(max_length=_NAME)
+    process_description: str = Field(max_length=_LONG)
+    steps: list[LLMDraftStep]
+
+
 # Field names the output schema must never contain (RS-27).
 FORBIDDEN_OUTPUT_FIELDS = frozenset(
     {
@@ -90,3 +134,17 @@ FORBIDDEN_OUTPUT_FIELDS = frozenset(
         "hours",
     }
 )
+
+# A draft also has no place for the figures the person types (RS-98).
+FORBIDDEN_DRAFT_FIELDS = FORBIDDEN_OUTPUT_FIELDS | {
+    "minutes_per_execution",
+    "minutes",
+    "frequency",
+    "occurrence_rate",
+    "exception_frequency",
+    "exception_rate",
+    "executions_per_month",
+    "executions",
+    "hourly_cost",
+    "rate",
+}

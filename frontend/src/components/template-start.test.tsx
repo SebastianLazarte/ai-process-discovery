@@ -212,7 +212,7 @@ describe("RS-96.4: the sector and process lists", () => {
     ]);
   });
 
-  it("start a blank process from Other", async () => {
+  it("RS-98.4: start a blank process from Other while AI drafts are off", async () => {
     serve();
     renderWithProviders(<TemplateStart />);
 
