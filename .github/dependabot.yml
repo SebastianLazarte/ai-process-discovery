@@ -56,6 +56,11 @@ updates:
       frontend-dev:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # @types/node follows the Node runtime, pinned to 22 in .nvmrc, engines and the web image
+      # (ADR 0009); its major moves with the runtime as planned work.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directories: [/, /frontend]
@@ -90,3 +95,8 @@ updates:
       postgres:
         patterns: [postgres]
         group-by: dependency-name
+    ignore:
+      # A PostgreSQL major cannot read the data volume of the previous one; it ships as planned
+      # work with a dump and a restore (deploy/compose.prod.yaml), never as a bot update.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
