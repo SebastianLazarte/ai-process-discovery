@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.5.0](https://github.com/SebastianLazarte/ai-process-discovery/compare/v2.4.0...v2.5.0) (2026-12-21)
+
+
+### Features
+
+* **api:** anonymous visitor cookie scopes the process lists on the demo (RS-110) ([#276](https://github.com/SebastianLazarte/ai-process-discovery/issues/276)) ([f39032f](https://github.com/SebastianLazarte/ai-process-discovery/commit/f39032ffda0bd30d9023e261b46b9a5e5548b42c))
+* **api:** calibrate catalog retrieval against a visitor gold set (RS-119) ([#259](https://github.com/SebastianLazarte/ai-process-discovery/issues/259)) ([046406f](https://github.com/SebastianLazarte/ai-process-discovery/commit/046406fa34ac514b7b3932a2a8468c0d820d3596))
+* **api:** catalog content for security operations (RS-124) ([#244](https://github.com/SebastianLazarte/ai-process-discovery/issues/244)) ([5db7cab](https://github.com/SebastianLazarte/ai-process-discovery/commit/5db7caba18b74d516eabb553755ef9eee540afe7))
+* **api:** catalog index checked by a hash and retrieval for a description (RS-118) ([#258](https://github.com/SebastianLazarte/ai-process-discovery/issues/258)) ([7c890b9](https://github.com/SebastianLazarte/ai-process-discovery/commit/7c890b94237b440173ab8c189a66b1de90e739e1))
+* **api:** GET /portfolio returns what this browser's processes consume (RS-112) ([#278](https://github.com/SebastianLazarte/ai-process-discovery/issues/278)) ([601d137](https://github.com/SebastianLazarte/ai-process-discovery/commit/601d1375d046516884631b160b381b3bfcba2cd4))
+* **domain:** portfolio summary from the latest analysis of each process (RS-111) ([#277](https://github.com/SebastianLazarte/ai-process-discovery/issues/277)) ([43c7c0a](https://github.com/SebastianLazarte/ai-process-discovery/commit/43c7c0abb9bd4a55b53b7c2beed7c6b45e109b3c))
+* **llm:** draft the steps of a described process with the LLM (RS-98) ([#283](https://github.com/SebastianLazarte/ai-process-discovery/issues/283)) ([5c559ee](https://github.com/SebastianLazarte/ai-process-discovery/commit/5c559eef6e3a2749a3a99d5b3f1fc2e0b039ff7d))
+* **llm:** input guardrails for AI drafts (RS-100) ([#284](https://github.com/SebastianLazarte/ai-process-discovery/issues/284)) ([caf549b](https://github.com/SebastianLazarte/ai-process-discovery/commit/caf549b6d257367347bd58c4954a2053a13169ae))
+* **ui:** review an AI draft before saving it (RS-99) ([#303](https://github.com/SebastianLazarte/ai-process-discovery/issues/303)) ([68737e6](https://github.com/SebastianLazarte/ai-process-discovery/commit/68737e64464bb046cad2000a5197a393ac728ca5))
+* **ui:** what is at stake, at the top of Home (RS-113) ([#279](https://github.com/SebastianLazarte/ai-process-discovery/issues/279)) ([01a077a](https://github.com/SebastianLazarte/ai-process-discovery/commit/01a077a12b39c683523168cac74f16b7768e68fe))
+
+
+### Bug Fixes
+
+* **ci:** count shared integration helpers and moved files (RS-123) ([#266](https://github.com/SebastianLazarte/ai-process-discovery/issues/266)) ([7d32981](https://github.com/SebastianLazarte/ai-process-discovery/commit/7d32981d37b1b84b53ee65eef682c976f5d0b581))
+
+
+### Documentation
+
+* approved accounts gate the LLM on the public demo (RS-101, RS-125 to RS-127) ([#285](https://github.com/SebastianLazarte/ai-process-discovery/issues/285)) ([92cff00](https://github.com/SebastianLazarte/ai-process-discovery/commit/92cff0074401e65d5e8cb3817f5a06223211b586))
+* catalog figures after RS-124 and a backlog ready for a full sync ([#290](https://github.com/SebastianLazarte/ai-process-discovery/issues/290)) ([c1a2d6a](https://github.com/SebastianLazarte/ai-process-discovery/commit/c1a2d6a2ea284b40346e2fbbabc3d8fca4927438))
+* plan the PostgreSQL 18 upgrade as RS-128 in block B21 ([#304](https://github.com/SebastianLazarte/ai-process-discovery/issues/304)) ([854105c](https://github.com/SebastianLazarte/ai-process-discovery/commit/854105c0148779236dea7eab83ab98e28f287bf9))
+
 ## [2.4.0](https://github.com/SebastianLazarte/ai-process-discovery/compare/v2.3.1...v2.4.0) (2026-11-18)
 
 
