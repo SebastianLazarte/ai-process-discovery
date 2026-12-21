@@ -2629,3 +2629,37 @@ then = "the client says that the AI is for approved accounts and links to sign u
 given = "the README tour"
 when = "it is read"
 then = "it says which steps need an approved account and that the rest needs none"
+
+[[requirement]]
+id = "RS-128"
+ru = "RU-10"
+block = "B21"
+area = "infra"
+kind = "story"
+title = "The demo database moves to PostgreSQL 18 through a rehearsed upgrade with a rollback"
+as_a = "maintainer"
+i_want = "to move the demo database from PostgreSQL 17 to 18 with a rehearsed upgrade and a tested way back"
+so_that = "the demo stays on a supported major without losing visitor data or a night of downtime"
+points = 5
+priority = "could"
+rank = 66
+
+[[requirement.criteria]]
+given = "a copy of the production volume on PostgreSQL 17"
+when = "the upgrade in the runbook runs on it, by dump and restore into a new PostgreSQL 18 volume or by pg_upgrade"
+then = "every table keeps its row count, `alembic check` passes on 18 and the runbook records the rehearsal, its date and how long the demo was down"
+
+[[requirement.criteria]]
+given = "compose.yaml, deploy/compose.prod.yaml and the test-postgres job"
+when = "the upgrade merges"
+then = "all three start PostgreSQL 18, the two compose files pinned by tag and digest with the data mounted where the 18 image expects it, and test-postgres, docker and e2e pass on it"
+
+[[requirement.criteria]]
+given = "an upgrade that fails on the VPS"
+when = "the rollback in the runbook runs"
+then = "the demo is back on PostgreSQL 17 with its untouched 17 volume, or with the backup taken just before, and the health check passes"
+
+[[requirement.criteria]]
+given = "the Dependabot ignore for postgres majors (ADR 0010)"
+when = "the upgrade merges"
+then = "it stays, so the next major arrives again as planned work"

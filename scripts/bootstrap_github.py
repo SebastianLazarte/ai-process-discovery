@@ -1,6 +1,6 @@
 """Set up the GitHub side of the repository with the gh CLI.
 
-Creates labels, milestones (one per release, B0-B20), one issue per backlog item in
+Creates labels, milestones (one per release, B0-B21), one issue per backlog item in
 docs/requirements.toml, a Project board with Points and Priority fields, the `main` ruleset
 and the security settings. Safe to re-run: existing labels, milestones and issues are left
 alone. With --sync, existing issues are brought back in line with the file (title, epic,
@@ -45,6 +45,7 @@ MILESTONES = {
     "B18": "Portfolio overview",
     "B19": "Usage insight",
     "B20": "AI access",
+    "B21": "Platform upgrades",
 }
 
 LABELS = {

@@ -276,6 +276,7 @@ Every path lives under `/api`. The old root paths of 1.x are gone in 2.0.0; `/do
 | B18 | Portfolio overview: what this browser's processes consume, at the top of Home ([PDR 004](docs/pdr/004-portfolio-overview-on-home.md), RS-110 to RS-113) | Done |
 | B19 | Usage insight: daily usage counters that outlive the purge, read with a server command ([ADR 0020](docs/adr/0020-aggregate-usage-counters.md), RS-114) | Done |
 | B20 | AI access: every use of the LLM on the public demo needs an account the maintainer approves ([ADR 0024](docs/adr/0024-approved-accounts-gate-the-llm.md), RS-125 to RS-127) | Planned |
+| B21 | Platform upgrades: the demo database moves to PostgreSQL 18 through a rehearsed upgrade with a rollback (RS-128); the major stays ignored by Dependabot until then ([ADR 0010](docs/adr/0010-dependency-update-policy.md)) | Planned |
 
 Requirements and acceptance criteria: [docs/requirements.toml](docs/requirements.toml). Scope and non-goals: [PDR 001](docs/pdr/001-mvp-scope.md). Product Goal and roles: [PDR 002](docs/pdr/002-portfolio-product-goal-and-roles.md). Contributing: [CONTRIBUTING](CONTRIBUTING.md).
 
