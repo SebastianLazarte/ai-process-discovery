@@ -21,7 +21,11 @@ const FREQUENCY = "How often does this step happen?";
 const EXCEPTIONS = "How often are cases unusual?";
 
 function serve(extra: Parameters<typeof fakeApi>[0] = {}) {
-  return fakeApi({ "GET /process-templates": { body: [sectorTemplates()] }, ...extra });
+  return fakeApi({
+    "GET /meta": { body: { version: "2.5.0", public_demo: false, process_drafts_enabled: false } },
+    "GET /process-templates": { body: [sectorTemplates()] },
+    ...extra,
+  });
 }
 
 async function choose(sector: string, process?: string) {
@@ -114,7 +118,7 @@ describe("RS-96.2: creating without the figures a template cannot know", () => {
         .getByLabelText("Minutes per execution", { exact: false })
         .getAttribute("aria-invalid"),
     ).toBeNull();
-    expect(calls).toEqual(["GET /process-templates"]);
+    expect(calls.filter((call) => call.startsWith("POST"))).toEqual([]);
   });
 });
 
@@ -143,7 +147,7 @@ describe("RS-96.3: creating a completed review", () => {
     fireEvent.click(within(review).getByRole("button", { name: "Create process" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith(`/processes/${CREATED_ID}`));
-    expect(calls).toEqual(["GET /process-templates", "POST /processes"]);
+    expect(calls.filter((call) => call.startsWith("POST"))).toEqual(["POST /processes"]);
     const [traitsOne, traitsTwo] = sectorTemplates().templates[0]!.steps;
     expect(sent).toEqual({
       name: "Supplier invoice processing",

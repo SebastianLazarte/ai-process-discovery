@@ -2,6 +2,8 @@ import type { UseFormRegisterReturn } from "react-hook-form";
 
 import { enumLabel } from "@/lib/format";
 
+import { Badge } from "./badge";
+
 // The form controls of the vanilla client, wired to react-hook-form. Each one labels its
 // control, ties its hint and its error to it through aria-describedby, and marks it
 // aria-invalid while the error shows (RS-71).
@@ -14,32 +16,62 @@ type FieldProps = {
   required?: boolean;
   /** Spans both columns of a two-column form. */
   wide?: boolean;
+  /** The value is an AI suggestion nobody has kept or changed yet (RS-99). */
+  suggested?: boolean;
   register: UseFormRegisterReturn;
 };
 
 const CONTROL =
   "mt-1.5 block min-h-11 w-full rounded-[7px] border border-input-line bg-input-bg px-3 py-2.5 text-sm text-ink aria-invalid:border-bad";
 
-function described(id: string, hint?: string, error?: string): string | undefined {
-  return [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+function described(
+  id: string,
+  hint?: string,
+  error?: string,
+  suggested?: boolean,
+): string | undefined {
+  return (
+    [suggested && `${id}-ai`, hint && `${id}-hint`, error && `${id}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
 }
 
-function controlProps({ id, hint, error, required, register }: FieldProps) {
+function controlProps({ id, hint, error, required, suggested, register }: FieldProps) {
   return {
     id,
     "aria-invalid": error ? true : undefined,
-    "aria-describedby": described(id, hint, error),
+    "aria-describedby": described(id, hint, error, suggested),
     "aria-required": required || undefined,
     ...register,
   };
 }
 
-function Label({ id, label, required }: Pick<FieldProps, "id" | "label" | "required">) {
+/** The AI badge of a suggested value; the control names it in its description. */
+function Suggested({ id }: { id: string }) {
   return (
-    <label htmlFor={id} className="block text-[13px] font-medium text-label">
-      {label}
-      {required && <span className="font-normal text-muted"> (required)</span>}
-    </label>
+    <span id={`${id}-ai`}>
+      <Badge tone="ai">
+        AI<span className="sr-only"> suggestion</span>
+      </Badge>
+    </span>
+  );
+}
+
+function Label({
+  id,
+  label,
+  required,
+  suggested,
+}: Pick<FieldProps, "id" | "label" | "required" | "suggested">) {
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="block text-[13px] font-medium text-label">
+        {label}
+        {required && <span className="font-normal text-muted"> (required)</span>}
+      </label>
+      {suggested && <Suggested id={id} />}
+    </div>
   );
 }
 
@@ -120,17 +152,20 @@ export function SelectField({
 
 /** A checkbox with its label beside it. */
 export function CheckboxField(props: Omit<FieldProps, "required">) {
-  const { id, label, wide } = props;
+  const { id, label, wide, suggested } = props;
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <label htmlFor={id} className="flex min-h-11 items-center gap-2.5 text-sm text-ink-soft">
-        <input
-          type="checkbox"
-          className="size-[18px] shrink-0 accent-accent"
-          {...controlProps(props)}
-        />
-        {label}
-      </label>
+      <div className="flex items-center gap-2">
+        <label htmlFor={id} className="flex min-h-11 items-center gap-2.5 text-sm text-ink-soft">
+          <input
+            type="checkbox"
+            className="size-[18px] shrink-0 accent-accent"
+            {...controlProps(props)}
+          />
+          {label}
+        </label>
+        {suggested && <Suggested id={id} />}
+      </div>
       <Notes {...props} />
     </div>
   );

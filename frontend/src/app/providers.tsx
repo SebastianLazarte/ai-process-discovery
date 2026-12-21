@@ -8,7 +8,8 @@ import { ToastProvider, useToast } from "@/components/toast";
 import { ApiError } from "@/lib/api";
 
 // RS-71: a failed request shows its message in a toast, except a 422 that names fields,
-// which the form shows next to each field.
+// which the form shows next to each field, and a mutation whose view shows its own errors
+// (meta.ownsErrors, the AI draft of RS-99).
 function QueryProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [client] = useState(() => {
@@ -18,7 +19,12 @@ function QueryProvider({ children }: { children: ReactNode }) {
     };
     return new QueryClient({
       queryCache: new QueryCache({ onError }),
-      mutationCache: new MutationCache({ onError }),
+      mutationCache: new MutationCache({
+        onError: (error, _variables, _context, mutation) => {
+          if (mutation.meta?.ownsErrors) return;
+          onError(error);
+        },
+      }),
       defaultOptions: { queries: { retry: false } },
     });
   });
