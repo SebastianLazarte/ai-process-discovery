@@ -269,6 +269,18 @@ export function sectorTemplates(overrides: Partial<SectorTemplates> = {}): Secto
   };
 }
 
+export type ProcessDraft = Schemas["ProcessDraft"];
+
+/** An AI draft as POST /process-drafts returns it: traits only, never a number (RS-98). */
+export function processDraft(overrides: Partial<ProcessDraft> = {}): ProcessDraft {
+  return {
+    name: "Supplier invoice payment",
+    description: "Invoices from suppliers are received, approved and paid.",
+    steps: sectorTemplates().templates[0]?.steps ?? [],
+    ...overrides,
+  };
+}
+
 export type Portfolio = Schemas["PortfolioRead"];
 export type PortfolioRow = Schemas["PortfolioRowOut"];
 

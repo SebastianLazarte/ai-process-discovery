@@ -17,6 +17,7 @@ export type AnalysisRead = Schemas["AnalysisRead"];
 export type OverrideCreate = Schemas["OverrideCreate"];
 export type SectorTemplates = Schemas["SectorTemplates"];
 export type ProcessTemplate = Schemas["ProcessTemplate"];
+export type ProcessDraft = Schemas["ProcessDraft"];
 
 // A process owns its analysis list; an analysis owns its blueprint. Invalidations that must
 // not reach the children pass exact: true.
@@ -84,6 +85,17 @@ export function useCreateProcess() {
   return useMutation({
     mutationFn: (body: ProcessCreate) => unwrap(api.POST("/processes", { body })),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.processes }),
+  });
+}
+
+// RS-99: an AI draft of a process from a description (RS-98). Nothing is stored, so no
+// cache changes. The view shows its failures itself (the manual form or the description
+// field), so the toast stays quiet for this mutation.
+export function useDraftProcess() {
+  return useMutation({
+    mutationFn: (description: string) =>
+      unwrap(api.POST("/process-drafts", { body: { description } })),
+    meta: { ownsErrors: true },
   });
 }
 

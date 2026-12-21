@@ -6,11 +6,12 @@ import { useFieldArray, useForm } from "react-hook-form";
 import type { FieldPath } from "react-hook-form";
 
 import { ApiError, applyFieldErrors } from "@/lib/api";
-import { useCreateProcess, useProcessTemplates } from "@/lib/api/queries";
+import { useCreateProcess, useMeta, useProcessTemplates } from "@/lib/api/queries";
 import type { ProcessCreate, ProcessTemplate } from "@/lib/api/queries";
 import { enumLabel } from "@/lib/format";
 
 import { Badge } from "./badge";
+import { DraftStart } from "./draft-start";
 import { ChoiceField, NumberField, TextField } from "./field";
 import { Panel } from "./panel";
 import { ProcessForm, Submit } from "./process-form";
@@ -18,7 +19,8 @@ import { FrequencyFields, frequencyBody, frequencyValues } from "./step-frequenc
 
 // RS-96: start a process from a template of the catalog (RS-95, RS-97). The template brings
 // the steps and their qualitative traits; the person types only the numbers of their
-// company. "Other" in either list starts a blank process, as the home page does.
+// company. "Other" in either list starts a blank process or, with AI drafts on, a
+// description the AI drafts and the person reviews (RS-99).
 
 const OTHER = "other";
 const OTHER_CHOICE = { value: OTHER, label: "Other" };
@@ -26,6 +28,8 @@ const OTHER_CHOICE = { value: OTHER, label: "Other" };
 /** The sector and process lists, then the review of the chosen template or a blank form. */
 export function TemplateStart() {
   const catalog = useProcessTemplates();
+  const meta = useMeta();
+  const drafts = meta.data?.process_drafts_enabled === true;
   const [sectorId, setSectorId] = useState("");
   const [slug, setSlug] = useState("");
 
@@ -64,11 +68,14 @@ export function TemplateStart() {
           )}
         </div>
         <p className="mt-3 text-xs text-muted">
-          Other starts a blank process that you describe yourself.
+          {drafts
+            ? "Other lets the AI draft the steps from your description, or starts a blank process."
+            : "Other starts a blank process that you describe yourself."}
         </p>
       </Panel>
       {template && <TemplateReview key={`${sectorId}/${slug}`} template={template} />}
-      {blank && (
+      {blank && drafts && <DraftStart />}
+      {blank && !drafts && (
         <Panel id="new-process-title" title="Process" className="max-w-3xl">
           <ProcessForm />
         </Panel>
