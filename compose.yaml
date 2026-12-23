@@ -57,7 +57,7 @@ services:
   # The routes of the public demo (deploy/nginx/apd-routes.conf) in front of api and web:
   # /api/ to FastAPI, /ui/ answers 301 to /, every other path to Next.js (ADR 0016).
   edge:
-    image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     volumes:
       - ./deploy/nginx/edge.conf:/etc/nginx/conf.d/default.conf:ro
       - ./deploy/nginx/apd-routes.conf:/etc/nginx/snippets/apd-routes.conf:ro
